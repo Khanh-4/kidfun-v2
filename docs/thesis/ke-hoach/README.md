@@ -17,7 +17,7 @@ Kết quả thực nghiệm chi tiết **không chép lại ở đây**: chúng 
 
 | Task | Nội dung | Trạng thái |
 |---|---|---|
-| [T0](tasks/T0-quan-ly.md) | Quản lý: phiếu theo dõi tuần, họp GVHD | Đang chạy hằng tuần (tuần 6 xong, PR `docs/phieu-theo-doi-tuan6`) |
+| [T0](tasks/T0-quan-ly.md) | Quản lý: phiếu theo dõi tuần, họp GVHD | Đang chạy hằng tuần (tuần 7 xong, PR `docs/phieu-theo-doi-tuan7`) |
 | [T1–T6](tasks/T1-T6-da-xong.md) | Thu thập theo giờ, EDA, đặc trưng, mô phỏng, M1, M2 hai tầng, phản hồi, M3/M4 | Code xong; flowtest 10, 11, 13, 15, 16 PASS trên máy thật; flowtest 17 B1–B5 PASS (20/11) |
 | [T7](tasks/T7-tich-hop.md) | Tích hợp đầu cuối | **Xong**. Bàn giao: [10-tich-hop.md](../10-tich-hop.md) |
 | [T8](tasks/T8-kiem-thu-danh-gia.md) | Kiểm thử máy thật, đo pin, đánh giá cuối | T8.4 xong (kèm LiveLab, kết luận ghi chiều); **công cụ T8.3 sẵn** (`models.real_eval`); **phiếu T8.5.1 sẵn** (`ml/reports/t85_survey.md`); T8.1–T8.2 chờ flowtest 14 |

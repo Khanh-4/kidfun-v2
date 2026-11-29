@@ -142,6 +142,30 @@ WEEKS = {
             "dữ liệu thật từ 23/11.",
         ],
     ),
+    7: (
+        "23/11/2026\n–\n29/11/2026",
+        [
+            "Nhật ký YouTube trên máy trẻ: đọc tên video và kênh từ MediaSession (trình phát của "
+            "hệ thống) khi xem toàn màn hình, lúc giao diện không còn hiện tiêu đề; mỗi bài trong "
+            "danh sách phát / tự phát ghi thành một dòng riêng.",
+            "Bộ theo dõi MediaSession tự hồi phục khi mất kết nối (kiểm tra lại khi YouTube lên "
+            "màn hình và mỗi 30 giây); thêm log trạng thái để chẩn đoán trên máy test.",
+            "Sửa thời điểm xem video: ghi lúc bắt đầu xem thay vì lúc tiếp tục xem lần cuối sau "
+            "khi tạm dừng.",
+            "Sửa lỗi máy trẻ bị khoá oan qua đêm: app chạy nền hẹn khoá theo đồng hồ thật dù màn "
+            "hình đã tắt (server ngừng đếm giờ); huỷ hẹn khi tắt màn hình, gỡ khoá khi server báo "
+            "còn giờ.",
+            "Đối chiếu báo cáo test với dữ liệu production (chỉ đọc): máy trẻ ngừng gửi dữ liệu "
+            "từ 26/11 nên kết quả \"đạt\" ngày 27/11 chưa có bằng chứng; cho chạy lại trên APK mới.",
+            "Người test chạy flowtest 17 bước 7–8 đạt trên APK mới (video dài tách đúng từng bài, "
+            "đủ tên kênh, thời điểm xem đúng); 100/100 test Kotlin đạt; tác vụ ban đêm chạy đều "
+            "mỗi đêm, không lỗi.",
+            "Tồn đọng: chờ flowtest 05 bước 6 (khoá qua đêm); Shorts đôi khi gộp 2 video trên "
+            "YouTube bản mới; đo độ trễ + pin (flowtest 14) và đánh giá trên dữ liệu thật (T8.3) "
+            "dời sang tuần 8 do máy trẻ gián đoạn dữ liệu 26–28/11; gửi phiếu khảo sát phụ huynh; "
+            "bắt đầu viết báo cáo.",
+        ],
+    ),
 }
 
 CONTENT_PT = 11
