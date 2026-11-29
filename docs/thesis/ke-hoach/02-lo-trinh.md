@@ -27,6 +27,7 @@ việc mở rộng ở [04-huong-phat-trien.md](04-huong-phat-trien.md).
 | 4 | 02/11 – 08/11 | T7.3 M1 + M2 tầng 2 chạy theo lịch; T7.4 app phụ huynh (thông báo, nút đúng/sai) | Hệ thống chạy đầu cuối |
 | 5 | 09/11 – 15/11 | T7.5 tab AI Insights; flowtest mới; bắt đầu tích luỹ dữ liệu và phản hồi thật | **Đã đạt** (T7 xong 11/11); làm thêm T8.4 + flowtest 14 |
 | 6 | 16/11 – 22/11 | T8.1 đo độ trễ tầng 1, T8.2 đo pin trước/sau theo [flowtest 14](../../flowtest/14-do-tre-canh-bao-va-pin.md) | Số liệu RQ4 |
+| 7 | 23/11 – 29/11 | Nhật ký YouTube đọc tên video từ MediaSession khi xem toàn màn hình (#388); watcher MediaSession tự hồi phục + log `🎵 Watcher:` (#389); máy trẻ khoá oan qua đêm do hẹn khoá native khi tắt màn hình (#390); `watchedAt` = lúc bắt đầu xem (#391); đối chiếu prod: báo cáo flowtest 17 ngày 27/11 không có dữ liệu đi kèm (máy trẻ offline 26–28/11); flowtest 17 B7–B8 đạt trên APK mới; chờ flowtest 05 B6; T8.1–T8.3 dời sang tuần 8; phiếu tuần 7 |
 | 7 | 23/11 – 29/11 | T8.3, T8.5 đánh giá trên dữ liệu thật (chạy lại kiểm định T8.4 trên đó), khảo sát câu giải thích | Kết quả đánh giá cuối |
 | 8 | 30/11 – 06/12 | T9.1 viết báo cáo, T9.2 slide | Bản nháp báo cáo gửi GVHD |
 | 9 | 07/12 – 13/12 | T9.3 demo, sửa theo góp ý, dự phòng | Báo cáo, slide, demo hoàn chỉnh |
