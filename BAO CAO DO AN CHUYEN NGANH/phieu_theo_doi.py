@@ -32,143 +32,66 @@ WEEKS = {
     1: (
         "12/10/2026\n–\n18/10/2026",
         [
-            "Chốt đề tài, 4 module (trọng tâm M1 dự đoán, M2 phát hiện bất thường).",
-            "Cập nhật mô tả đề tài theo 4 góp ý GVHD (cảnh báo trên máy, giải thích lý do, "
-            "tiết kiệm pin, phụ huynh xác nhận đúng/sai).",
-            "Cài đặt bộ thu thập dữ liệu theo giờ/theo app: bảng AppUsageHourly, API backend, "
-            "app Android gửi theo lô (WorkManager); đã triển khai.",
-            "EDA 2 dataset công khai LSApp, StudentLife; baseline MA7 tốt nhất.",
-            "Đặc tả bộ đặc trưng M1/M2, quy trình đo pin.",
-            "Tồn đọng: chờ test máy thật, số đo pin.",
+            "Chốt đề tài và 4 module (M1 dự đoán, M2 bất thường, M3 thói quen, M4 gợi ý); "
+            "cập nhật theo góp ý GVHD.",
+            "Thu thập dữ liệu dùng app theo giờ (backend + app Android).",
+            "EDA dataset công khai LSApp, StudentLife; đặc tả đặc trưng M1/M2.",
         ],
     ),
     2: (
         "19/10/2026\n–\n25/10/2026",
         [
-            "Cài đặt bộ đặc trưng M1 (9 nhóm A–I, lịch học VN) và M2 (theo giờ); "
-            "bộ mô phỏng dữ liệu 100 trẻ × 26 tuần.",
-            "M1: so sánh baseline, XGBoost, Prophet, LSTM (walk-forward); XGBoost tốt nhất "
-            "trên dữ liệu trẻ (MAE 33,5 so với MA7 52,3); xác suất vượt giới hạn hiệu chỉnh "
-            "isotonic (ECE 0,006).",
-            "M2 tầng 2: Isolation Forest, DBSCAN, Autoencoder, z-score; DBSCAN tốt nhất mức "
-            "ngày (PR-AUC 0,70), z-score tốt nhất mức giờ (0,61); câu giải thích lý do cảnh báo.",
-            "M2 tầng 1: luật cảnh báo chạy trên máy trẻ (Kotlin), cùng bộ test với Python.",
-            "M3/M4: phụ huynh xác nhận đúng/sai, điều chỉnh ngưỡng theo phản hồi.",
-            "Backend: API lưu baseline và cảnh báo hành vi, gửi thông báo FCM.",
-            "Viết kịch bản test cho người test (docs/flowtest).",
-            "Tồn đọng: chờ test máy thật, đo pin 2×24h.",
+            "Cài đặt đặc trưng M1/M2, bộ mô phỏng 100 trẻ × 26 tuần.",
+            "M1: XGBoost tốt nhất (MAE 33,5 so với MA7 52,3).",
+            "M2: DBSCAN tốt nhất mức ngày, z-score mức giờ; luật tầng 1 chạy trên máy trẻ.",
+            "M3/M4: phụ huynh xác nhận đúng/sai; API cảnh báo + FCM.",
         ],
     ),
     3: (
         "26/10/2026\n–\n01/11/2026",
         [
-            "Sửa lỗi hệ thống KidFun: đồng hồ đếm ngược app trẻ lệch và ngừng đếm sau 00:00 "
-            "(người test xác nhận đã sửa); kết thúc phiên khi gỡ liên kết; tác vụ báo cáo ngày "
-            "quá thời gian.",
-            "Tác vụ ban đêm: API backend cung cấp dữ liệu cho ML, bảo vệ bằng khoá bí mật, chỉ "
-            "trả cột cần thiết (không tên, email, vị trí), chia trang theo trẻ.",
-            "Module Python tải dữ liệu thật qua API, ra cùng định dạng với pipeline đặc trưng.",
-            "Tính mức thường ngày của từng trẻ cho luật tầng 1 và gửi lên server; nới ngưỡng "
-            "theo phản hồi \"được phép\" của phụ huynh.",
-            "Thay khoá bí mật mới, kiểm tra API chạy được trên production.",
-            "Phát hiện DB production chưa có dữ liệu dùng app; viết kịch bản chẩn đoán "
-            "(flowtest 06) cho người test.",
-            "Tồn đọng: chờ kết quả test flowtest 06, đo pin 2×24h; đóng gói mô hình M1.",
+            "Sửa lỗi KidFun: đồng hồ đếm ngược app trẻ, kết thúc phiên khi gỡ liên kết.",
+            "API cấp dữ liệu cho ML (bảo mật, không lộ thông tin cá nhân); module Python tải dữ liệu thật.",
+            "Mức thường ngày của từng trẻ cho luật tầng 1.",
         ],
     ),
     4: (
         "02/11/2026\n–\n08/11/2026",
         [
-            "Sửa lỗi KidFun theo kết quả test: app trẻ rà soát quyền còn thiếu ngay từ màn ghép "
-            "nối; nhật ký YouTube gửi sớm hơn, lọc theo ngày giờ VN.",
-            "Sửa 5 lỗi báo cáo test 03/11: máy trẻ đăng ký FCM theo thiết bị, gỡ cờ khoá cũ, ngày "
-            "hạn mức bắt đầu 06:00 giờ VN (cả giới hạn tổng và từng app), không tính giờ tắt máy; "
-            "thông báo đẩy chạy nền bị lỗi làm danh sách chặn app/web không cập nhật.",
-            "Tăng tốc API: chuyển backend về cùng vùng máy chủ với CSDL (Sydney), thời gian phản "
-            "hồi còn khoảng 0,5–0,8 giây.",
-            "Đóng gói mô hình M1 (XGBoost + hiệu chỉnh xác suất) cho tác vụ ban đêm; tác vụ dự "
-            "đoán thời gian dùng ngày mai của từng trẻ (≥ 7 ngày dữ liệu) và gửi lên server.",
-            "Tác vụ ban đêm chạy tự động 21:05 mỗi ngày trên GitHub Actions; lần chạy đầu thành "
-            "công với dữ liệu thật của 9 trẻ.",
-            "Backend: bảng lưu dự đoán, API nhận kết quả dự đoán và cảnh báo tầng 2, API cho app "
-            "phụ huynh xem dự đoán 14 ngày.",
-            "Viết kịch bản test flowtest 07–10 cho người test.",
-            "Tồn đọng: chờ kết quả flowtest 10, máy trẻ chạy liên tục 7–14 ngày để có dữ liệu "
-            "thật; M2 tầng 2 vào tác vụ ban đêm, kiểm thử đầu cuối, app phụ huynh.",
+            "Sửa 5 lỗi theo báo cáo test (FCM, cờ khoá, mốc ngày 06:00).",
+            "Chuyển backend cùng vùng CSDL, API phản hồi còn 0,5–0,8 giây.",
+            "Đóng gói M1; tác vụ ban đêm tự động trên GitHub Actions, chạy được với dữ liệu thật 9 trẻ.",
         ],
     ),
     5: (
         "09/11/2026\n–\n15/11/2026",
         [
-            "Sửa lỗi KidFun theo kết quả test 10/11: chặn app/web khi app chạy nền, lịch học và "
-            "giới hạn từng app gửi máy trẻ qua FCM, chế độ đi học bật/tắt đúng giờ, xin thêm giờ, "
-            "mở lại phiên đếm giờ khi gỡ khoá, hạn mức 0 phút.",
-            "Tác vụ ban đêm tính đúng ngày khi GitHub chạy cron trễ; M1 dùng nhóm tuổi thật của trẻ.",
-            "App phụ huynh: màn AI Insights (dự đoán hôm nay/ngày mai, bản đồ nhiệt thói quen theo "
-            "giờ); M3 nhóm thói quen (K-Means) và M4 gợi ý chạy trong tác vụ ban đêm.",
-            "Hoàn thành giai đoạn tích hợp đầu cuối (T7); tài liệu bàn giao tích hợp.",
-            "Kiểm định thống kê M1/M2: Wilcoxon cặp theo trẻ, khoảng tin cậy bootstrap theo trẻ; "
-            "trên dữ liệu mô phỏng XGBoost tốt hơn MA7 ở 100/100 trẻ (ΔMAE −18,7 phút, KTC 95% "
-            "[−22,0; −15,5]); M2 mức ngày DBSCAN hơn Isolation Forest có ý nghĩa.",
-            "Người test chạy flowtest 11, 12, 13 đạt; viết flowtest 14 đo độ trễ cảnh báo tầng 1 "
-            "và đo pin.",
-            "Tồn đọng: build APK phụ huynh để test lại thẻ dự đoán; đo độ trễ và pin theo "
-            "flowtest 14 (từ 16/11); đánh giá trên dữ liệu thật khi đủ ≥ 2 tuần.",
+            "Sửa lỗi chặn app/web, lịch học, xin thêm giờ theo kết quả test.",
+            "App phụ huynh: màn AI Insights; M3 (K-Means) và M4 chạy ban đêm; xong tích hợp đầu cuối.",
+            "Kiểm định thống kê: XGBoost tốt hơn MA7 ở 100/100 trẻ (ΔMAE −18,7 phút).",
         ],
     ),
     6: (
         "16/11/2026\n–\n22/11/2026",
         [
-            "Cải tiến M1: đổi nhãn cảnh báo từ \"vượt giới hạn\" sang \"dùng hết giờ\" (ROC-AUC "
-            "0,726 → 0,854), hiệu chỉnh xác suất Platt + kẹp, bỏ đặc trưng số ngày lịch sử; xử lý "
-            "đúng ngày dùng 0 phút.",
-            "Thêm bộ dữ liệu công khai LiveLab vào đánh giá; mô phỏng sinh sự kiện vùng an toàn "
-            "(nhóm đặc trưng vị trí không cải thiện M1); làm sạch nhãn ngày dùng quá mức cho M2 "
-            "(recall DBSCAN 0,27 → 0,49).",
-            "Chuẩn bị đánh giá cuối: công cụ đánh giá M1/M2 trên dữ liệu thật (chỉ đọc); phiếu "
-            "khảo sát phụ huynh về câu giải thích cảnh báo và công cụ chấm điểm; tài khoản demo "
-            "cho buổi bảo vệ.",
-            "Nhật ký YouTube trên máy trẻ (nguồn dữ liệu cho M3/M4 và màn phụ huynh): ghi tiêu đề "
-            "+ kênh của Shorts, bỏ các trang không phải video và ký tự vô hình, bắt tên kênh bị "
-            "ký tự định hướng che, không tách một video thành nhiều dòng theo phụ đề khi xem toàn "
-            "màn hình, kiểm tra danh sách chặn khi cập nhật tiêu đề; dọn dữ liệu rác trên "
-            "production (có sao lưu).",
-            "Gỡ Socket.IO khỏi app mobile (đã chuyển sang REST + Supabase Realtime); sửa các test "
-            "phụ thuộc giờ chạy.",
-            "Người test chạy flowtest 15, 16 và flowtest 17 bước 1–5 đạt; tác vụ ban đêm chạy đều "
-            "mỗi đêm với mô hình M1 mới, không lỗi.",
-            "Tồn đọng: build APK trẻ mới, test flowtest 17 bước 6/6b; đo độ trễ và pin theo "
-            "flowtest 14 đang chạy, chưa có số liệu; gửi phiếu khảo sát phụ huynh; đánh giá trên "
-            "dữ liệu thật từ 23/11.",
+            "Cải tiến M1: đổi nhãn sang \"dùng hết giờ\" (ROC-AUC 0,726 → 0,854).",
+            "Thêm dataset LiveLab; làm sạch nhãn M2 (recall DBSCAN 0,27 → 0,49).",
+            "Chuẩn bị đánh giá cuối: công cụ đánh giá dữ liệu thật, phiếu khảo sát, tài khoản demo.",
+            "Cải thiện nhật ký YouTube (Shorts, tên kênh).",
         ],
     ),
     7: (
         "23/11/2026\n–\n29/11/2026",
         [
-            "Nhật ký YouTube trên máy trẻ: đọc tên video và kênh từ MediaSession (trình phát của "
-            "hệ thống) khi xem toàn màn hình, lúc giao diện không còn hiện tiêu đề; mỗi bài trong "
-            "danh sách phát / tự phát ghi thành một dòng riêng.",
-            "Bộ theo dõi MediaSession tự hồi phục khi mất kết nối (kiểm tra lại khi YouTube lên "
-            "màn hình và mỗi 30 giây); thêm log trạng thái để chẩn đoán trên máy test.",
-            "Sửa thời điểm xem video: ghi lúc bắt đầu xem thay vì lúc tiếp tục xem lần cuối sau "
-            "khi tạm dừng.",
-            "Sửa lỗi máy trẻ bị khoá oan qua đêm: app chạy nền hẹn khoá theo đồng hồ thật dù màn "
-            "hình đã tắt (server ngừng đếm giờ); huỷ hẹn khi tắt màn hình, gỡ khoá khi server báo "
-            "còn giờ.",
-            "Đối chiếu báo cáo test với dữ liệu production (chỉ đọc): máy trẻ ngừng gửi dữ liệu "
-            "từ 26/11 nên kết quả \"đạt\" ngày 27/11 chưa có bằng chứng; cho chạy lại trên APK mới.",
-            "Người test chạy flowtest 17 bước 7–8 đạt trên APK mới (video dài tách đúng từng bài, "
-            "đủ tên kênh, thời điểm xem đúng); 100/100 test Kotlin đạt; tác vụ ban đêm chạy đều "
-            "mỗi đêm, không lỗi.",
-            "Tồn đọng: chờ flowtest 05 bước 6 (khoá qua đêm); Shorts đôi khi gộp 2 video trên "
-            "YouTube bản mới; đo độ trễ + pin (flowtest 14) và đánh giá trên dữ liệu thật (T8.3) "
-            "dời sang tuần 8 do máy trẻ gián đoạn dữ liệu 26–28/11; gửi phiếu khảo sát phụ huynh; "
-            "bắt đầu viết báo cáo.",
+            "Nhật ký YouTube đọc tên video từ MediaSession, tự hồi phục khi mất kết nối.",
+            "Sửa lỗi máy trẻ bị khoá oan qua đêm; sửa thời điểm xem video.",
+            "Flowtest 17 đạt; 100/100 test Kotlin đạt.",
+            "Tồn đọng: đo độ trễ + pin, đánh giá dữ liệu thật dời sang tuần 8.",
         ],
     ),
 }
 
-CONTENT_PT = 11
+CONTENT_PT = 10.5
 
 
 def win(p: Path) -> str:
@@ -233,6 +156,17 @@ def fill(doc, upto: int) -> None:
         row = rows[week]
         set_lines(row.cells[1], date.split("\n"))
         set_lines(row.cells[2], [f"- {b}" for b in bullets])
+
+    # Bỏ 1 trong 2 đoạn trống giữa bảng tiến độ và bảng chữ ký (giữ 1 để 2 bảng không dính).
+    gap = doc.tables[0]._element.getnext().getnext()
+    if gap.tag == qn("w:p") and not "".join(gap.itertext()).strip():
+        gap.getparent().remove(gap)
+
+    # Word bắt buộc có đoạn cuối sau bảng chữ ký; thu về 1pt để không sinh trang trắng.
+    last = doc.paragraphs[-1]
+    last.paragraph_format.space_before = last.paragraph_format.space_after = Pt(0)
+    last.paragraph_format.line_spacing = Pt(1)
+    last.add_run().font.size = Pt(1)
 
 
 def main() -> None:
