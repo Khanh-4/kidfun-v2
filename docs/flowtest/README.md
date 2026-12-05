@@ -26,6 +26,7 @@ trên điện thoại thật.
 | 15 | [15-youtube-ten-kenh-handle.md](15-youtube-ten-kenh-handle.md) | YouTube: ghi tên kênh dạng @handle dưới tiêu đề video (giao diện YouTube mới, báo cáo 16/11); không lấy nhầm @ trong bình luận | ~15 phút | Người test |
 | 16 | [16-hoi-quy-dot-16-11.md](16-hoi-quy-dot-16-11.md) | Hồi quy đợt 16/11: gỡ Socket.IO không làm hỏng đăng nhập/ghép nối/chạy nền/xoá thiết bị (PR #366); thẻ AI Insights ghi "Khả năng dùng hết giờ", cảnh báo M1 từ 80% (PR #372); log tác vụ ban đêm gói mới | ~30 phút + sáng hôm sau | Người test + Khanh gửi dự đoán thử |
 | 17 | [17-youtube-shorts.md](17-youtube-shorts.md) | YouTube Shorts: ghi tiêu đề + `@người đăng` (báo cáo 17/11, Luồng 15 Bước 3); lướt nhiều Short không lấy nhầm @ của Short bên cạnh; video thường không hỏng; Bước 5 (19/11): @người đăng video thường + lọc ký tự điều khiển | ~15 phút | Người test |
+| 18 | [18-hoi-quy-toan-bo.md](18-hoi-quy-toan-bo.md) | **Hồi quy toàn bộ app trước báo cáo đồ án (12/2026)**: tài khoản, hồ sơ, ghép nối, đồng hồ, xin giờ, chặn app/web, chế độ đi học, vị trí + vùng an toàn, SOS, YouTube, báo cáo, AI Insights, độ ổn định mạng (bắt lỗi "connection error"), qua đêm 00:00/06:00; mục ⭐ dùng trong demo | 3 buổi × ~2 giờ + 1 đêm | Người test + Khanh kiểm log |
 
 Luồng 2 và 4 cần nhiều thời gian, nên bắt đầu sớm. Luồng 4 dùng bản **release** và **không** chạy song song với
 luồng 1–3 trên cùng máy (cài bản khác lên giữa chừng sẽ làm sai số đo pin).
