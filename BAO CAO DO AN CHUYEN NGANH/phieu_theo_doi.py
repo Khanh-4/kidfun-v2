@@ -89,6 +89,15 @@ WEEKS = {
             "Tồn đọng: đo độ trễ + pin, đánh giá dữ liệu thật dời sang tuần 8.",
         ],
     ),
+    8: (
+        "30/11/2026\n–\n06/12/2026",
+        [
+            "Báo cáo giữa kì (04/12): tổng hợp kết quả tuần 1–7.",
+            "Flowtest 05 B6 đạt: hết lỗi máy trẻ bị khoá oan qua đêm.",
+            "Điều tra lỗi \"connection error\" trên máy test (chờ logcat).",
+            "Dời sang tuần 9: đo pin/độ trễ, dữ liệu thật, khảo sát phụ huynh.",
+        ],
+    ),
 }
 
 CONTENT_PT = 10.5
@@ -118,6 +127,13 @@ def set_lines(cell, lines, size=CONTENT_PT):
     for i, line in enumerate(lines):
         p = first if i == 0 else cell.add_paragraph()
         p.add_run(line).font.size = Pt(size)
+
+
+def prepend_lines(cell, lines, size=CONTENT_PT):
+    """Ô đánh giá giữa kì (tuần 8) có sẵn chữ cho GVHD điền: giữ nguyên, chèn nội dung lên trên."""
+    anchor = cell.paragraphs[0]
+    for line in lines:
+        anchor.insert_paragraph_before().add_run(line).font.size = Pt(size)
 
 
 def remove(paragraph) -> None:
@@ -155,7 +171,15 @@ def fill(doc, upto: int) -> None:
         date, bullets = WEEKS[week]
         row = rows[week]
         set_lines(row.cells[1], date.split("\n"))
-        set_lines(row.cells[2], [f"- {b}" for b in bullets])
+        lines = [f"- {b}" for b in bullets]
+        if row.cells[2].text.strip():
+            prepend_lines(row.cells[2], lines)
+        else:
+            set_lines(row.cells[2], lines)
+
+    # Hàng tuần chưa tới: mẫu để 4 dòng trống, thu còn 1 để phiếu vừa 2 trang.
+    for row in rows[upto + 1:]:
+        set_lines(row.cells[2], [""])
 
     # Bỏ 1 trong 2 đoạn trống giữa bảng tiến độ và bảng chữ ký (giữ 1 để 2 bảng không dính).
     gap = doc.tables[0]._element.getnext().getnext()
