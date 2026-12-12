@@ -49,4 +49,35 @@ describe('GET /api/child/today-limit sau khi khởi động lại', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.usedMinutes).toBe(10);
   });
+
+  // Ghép lại máy (flowtest 18, 12/12): máy cũ để lại log mở, máy mới đang chạy.
+  // Log của máy cũ phải cắt ở lastSeen của CHÍNH máy cũ, không phải của máy đang
+  // hỏi — trước đây nó bị đếm tới now nên đồng hồ trẻ chạy gấp đôi.
+  it('cắt log mở của máy khác theo lastSeen của máy đó', async () => {
+    const profile = await prisma.profile.create({ data: { userId: owner.id, profileName: 'Bé Ghép Lại' } });
+    const now = Date.now();
+    const oldDevice = await prisma.device.create({
+      data: {
+        userId: owner.id, profileId: profile.id, deviceName: 'old', deviceCode: `old_${STAMP}`,
+        lastSeen: new Date(now - 40 * MIN),
+      },
+    });
+    const newDevice = await prisma.device.create({
+      data: {
+        userId: owner.id, profileId: profile.id, deviceName: 'new', deviceCode: `new_${STAMP}`,
+        lastSeen: new Date(now - 30 * 1000),
+      },
+    });
+    await prisma.usageLog.create({
+      data: { profileId: profile.id, deviceId: oldDevice.id, appName: 'KidFun', activityType: 'SESSION', startTime: new Date(now - 50 * MIN) },
+    });
+    await prisma.usageLog.create({
+      data: { profileId: profile.id, deviceId: newDevice.id, appName: 'KidFun', activityType: 'SESSION', startTime: new Date(now - 20 * MIN) },
+    });
+
+    const res = await request(app).get('/api/child/today-limit').query({ deviceCode: newDevice.deviceCode });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.usedMinutes).toBe(30);
+  });
 });
