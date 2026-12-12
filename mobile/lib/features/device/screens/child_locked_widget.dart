@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../utils/quota_reset.dart';
 
 class ChildLockedWidget extends StatefulWidget {
   final VoidCallback onRequestTime;
@@ -78,8 +79,7 @@ class _ChildLockedWidgetState extends State<ChildLockedWidget>
 
   String get _countdownStr {
     final now = DateTime.now();
-    final tomorrow6am = DateTime(now.year, now.month, now.day + 1, 6, 0, 0);
-    final diff = tomorrow6am.difference(now);
+    final diff = nextQuotaReset(now).difference(now);
     if (diff.isNegative) return '00:00:00';
     final h = diff.inHours.toString().padLeft(2, '0');
     final m = (diff.inMinutes % 60).toString().padLeft(2, '0');
@@ -264,7 +264,7 @@ class _ChildLockedWidgetState extends State<ChildLockedWidget>
           ),
           const SizedBox(height: 4),
           Text(
-            '06:00 sáng ngày mai',
+            quotaResetLabel(DateTime.now()),
             style: GoogleFonts.nunito(
               fontSize: 12,
               color: Colors.white.withOpacity(0.40),
