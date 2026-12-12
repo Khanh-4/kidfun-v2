@@ -53,13 +53,38 @@ async function sendEmail(to, subject, html) {
   const from = `KidFun <${process.env.GMAIL_USER}>`;
   const raw = buildRaw(to, from, subject, html);
 
-  const res = await gmail.users.messages.send({
-    userId: 'me',
-    requestBody: { raw },
-  });
+  let res;
+  try {
+    res = await gmail.users.messages.send({
+      userId: 'me',
+      requestBody: { raw },
+    });
+  } catch (err) {
+    // Không bao giờ ném/log nguyên GaxiosError: err.config.data chứa refresh_token và client_id.
+    throw toSafeEmailError(err);
+  }
 
   console.log(`✅ Email sent to ${to} | messageId: ${res.data.id}`);
   return res.data;
+}
+
+/**
+ * Đổi lỗi của googleapis thành Error chỉ còn mã lỗi, bỏ hết config/headers/body của request.
+ * invalid_grant = GMAIL_REFRESH_TOKEN đã hết hạn hoặc bị thu hồi (OAuth app ở chế độ "Testing"
+ * thì refresh token chỉ sống 7 ngày) → phải tạo token mới và cập nhật biến môi trường trên Vercel.
+ * @param {unknown} err
+ * @returns {Error & { code: string, reason: string, hint?: string }}
+ */
+function toSafeEmailError(err) {
+  const reason = String(err?.response?.data?.error || err?.code || err?.message || 'unknown').slice(0, 100);
+  const status = err?.response?.status;
+  const safe = new Error(`Gmail send failed: ${reason}${status ? ` (HTTP ${status})` : ''}`);
+  safe.code = 'EMAIL_SEND_FAILED';
+  safe.reason = reason;
+  if (reason === 'invalid_grant') {
+    safe.hint = 'GMAIL_REFRESH_TOKEN hết hạn hoặc bị thu hồi — tạo refresh token mới và cập nhật trên Vercel';
+  }
+  return safe;
 }
 
 const sendResetPasswordEmail = async (email, resetToken) => {
@@ -136,4 +161,4 @@ const sendOtpEmail = async (email, otp) => {
   return sendEmail(email, 'Mã OTP đặt lại mật khẩu — KidFun', html);
 };
 
-module.exports = { sendEmail, sendResetPasswordEmail, sendOtpEmail };
+module.exports = { sendEmail, sendResetPasswordEmail, sendOtpEmail, toSafeEmailError };

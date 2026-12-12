@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import android.app.admin.DevicePolicyManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -31,6 +32,13 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getAppUsage" -> result.success(usageHelper.getTodayUsage())
+
+                    // Mã thiết bị khi ghép: ANDROID_ID riêng cho từng máy (+ khoá ký app).
+                    // KHÔNG dùng Build.ID (device_info_plus `androidInfo.id`): đó là mã bản
+                    // firmware, mọi máy cùng dòng + cùng bản cập nhật đều trùng nhau.
+                    "getAndroidId" -> result.success(
+                        Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+                    )
 
                     // Đồ án chuyên ngành: thu thập thời gian dùng app theo giờ (WorkManager, 30 phút/lần)
                     "scheduleHourlyUsageSync" -> {

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/network/dio_client.dart';
@@ -99,7 +100,7 @@ class DeviceRepository {
         print('📡 [DeviceRepo] Getting Android device info...');
         final androidInfo = await deviceInfo.androidInfo;
         deviceName = '${androidInfo.brand} ${androidInfo.model}'.trim();
-        deviceCode = androidInfo.id; // unique ID on Android
+        deviceCode = pickAndroidDeviceCode(await _readAndroidId(), androidInfo.id);
         print('📡 [DeviceRepo] Android info: $deviceName, $deviceCode');
       } else if (Platform.isIOS) {
         print('📡 [DeviceRepo] Getting iOS device info...');
@@ -318,4 +319,31 @@ class DeviceRepository {
       throw Exception('Lỗi xóa thiết bị: $e');
     }
   }
+}
+
+const _nativeChannel = MethodChannel('com.kidfun.native');
+
+Future<String?> _readAndroidId() async {
+  try {
+    return await _nativeChannel.invokeMethod<String>('getAndroidId');
+  } catch (e) {
+    print('⚠️ [DeviceRepo] getAndroidId failed: $e');
+    return null;
+  }
+}
+
+/// Mã thiết bị gửi lên server khi ghép (cột `deviceCode` là @unique).
+///
+/// Ưu tiên ANDROID_ID: riêng cho từng máy. `buildId` (device_info_plus
+/// `androidInfo.id`) chỉ là mã bản firmware, trùng trên mọi máy cùng dòng và
+/// cùng bản cập nhật → hai máy bị gộp thành một thiết bị. Chỉ dùng nó khi
+/// không đọc được ANDROID_ID, và gắn hậu tố ngẫu nhiên để không đụng máy khác.
+String pickAndroidDeviceCode(String? androidId, String buildId, {String Function()? randomSuffix}) {
+  final id = androidId?.trim() ?? '';
+  if (id.isNotEmpty && id != '9774d56d682e549c') {
+    // 9774d56d682e549c: giá trị ANDROID_ID lỗi trên vài máy Android 2.2 đời cũ.
+    return 'aid_$id';
+  }
+  final suffix = (randomSuffix ?? () => DateTime.now().microsecondsSinceEpoch.toRadixString(36))();
+  return '${buildId}_$suffix';
 }

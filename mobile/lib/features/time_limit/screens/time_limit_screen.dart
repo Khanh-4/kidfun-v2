@@ -297,6 +297,13 @@ class _TimeLimitScreenState extends ConsumerState<TimeLimitScreen> {
             onPressed: state.isSaving
                 ? null
                 : () async {
+                    // Ô số phút chỉ tự ghi khi bấm ✓ trên bàn phím; gõ xong bấm
+                    // "Lưu" thẳng thì số mới bị bỏ mà vẫn báo thành công.
+                    FocusScope.of(context).unfocus();
+                    final edits = pendingMinuteEdits(state.limits,
+                        {for (final e in _controllers.entries) e.key: e.value.text});
+                    edits.forEach((day, mins) =>
+                        notifier.updateDayLimit(day, mins, true));
                     final success = await notifier.saveChanges();
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -326,4 +333,20 @@ class _TimeLimitScreenState extends ConsumerState<TimeLimitScreen> {
       ),
     );
   }
+}
+
+/// Số phút người dùng đã gõ vào ô nhưng chưa ghi vào state (chưa bấm ✓).
+/// Trả về {dayOfWeek: phút đã kẹp 0–720} cho các ngày đang bật có số khác state;
+/// bỏ qua ô trống hoặc không phải số.
+Map<int, int> pendingMinuteEdits(
+    List<TimeLimitModel> limits, Map<int, String> typedText) {
+  final edits = <int, int>{};
+  for (final limit in limits) {
+    if (!limit.isActive) continue;
+    final parsed = int.tryParse(typedText[limit.dayOfWeek]?.trim() ?? '');
+    if (parsed == null) continue;
+    final mins = parsed.clamp(0, 720);
+    if (mins != limit.limitMinutes) edits[limit.dayOfWeek] = mins;
+  }
+  return edits;
 }

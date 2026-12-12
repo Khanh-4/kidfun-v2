@@ -314,8 +314,11 @@ const forgotPassword = async (req, res) => {
     try {
       await sendOtpEmail(email, otp);
     } catch (emailError) {
-      console.error('Forgot password - send OTP email error:', emailError);
-      // Vẫn trả success để không leak thông tin user
+      // Chỉ log message + hint: lỗi gốc của googleapis chứa refresh token Gmail.
+      console.error('Forgot password - send OTP email error:', emailError.message, emailError.hint || '');
+      // Báo lỗi thật thay vì "đã gửi": trước đây mail hỏng mà app vẫn bảo người dùng chờ OTP.
+      // Chỉ lộ việc email tồn tại khi chính dịch vụ mail đang hỏng — chấp nhận được.
+      return sendError(res, 'Không gửi được email OTP lúc này. Vui lòng thử lại sau.', 503, 'EMAIL_SEND_FAILED');
     }
 
     return sendSuccess(res, { message: successMsg });
