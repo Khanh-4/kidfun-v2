@@ -299,6 +299,13 @@ class RealtimeService {
   void emitTimeExtensionRequestSignal() =>
       _notify(_timeExtensionRequestListeners, 'TimeExtensionRequest', 'fcm');
 
+  /// Phía phụ huynh: FCM `SOS_ALERT` lúc app đang mở bơm vào cùng đường refetch
+  /// với tín hiệu Realtime → TimeExtensionListener._checkActiveSOS() bật pop-up.
+  /// Trước đây pop-up chỉ dựa vào Realtime; kênh rớt là phụ huynh chỉ thấy
+  /// thông báo trên thanh trạng thái (flowtest 18, H2). Dialog đã chống trùng
+  /// theo sosId nên Realtime + FCM cùng về cũng chỉ hiện một lần.
+  void emitSosAlertSignal() => _notify(_sosAlertListeners, 'SOSAlert', 'fcm');
+
   /// Phía trẻ: FCM `extension_response` (phụ huynh vừa duyệt/từ chối) bơm vào
   /// cùng đường refetch với tín hiệu Realtime — child_dashboard_screen gọi
   /// latest-response + today-limit. Kênh Realtime hay rớt (lỗi test 10/11:

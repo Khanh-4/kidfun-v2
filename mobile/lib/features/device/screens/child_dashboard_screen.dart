@@ -26,6 +26,7 @@ import '../../../core/permissions/child_permission_guard.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 import 'child_locked_widget.dart';
+import '../utils/today_apps.dart';
 
 class ChildDashboardScreen extends ConsumerStatefulWidget {
   const ChildDashboardScreen({super.key});
@@ -79,6 +80,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
   bool _isTimeUpDialogShowing = false;
   bool _waitingForResponse = false;
   Timer? _usageSyncTimer;
+  // Thẻ "Ứng dụng hôm nay": dữ liệu thật từ UsageStats của máy (null = chưa đọc / thiếu quyền).
+  List<TodayAppRow>? _todayApps;
   Timer? _screenPollTimer;
   bool _isScreenPaused = false; // true when screen is off and timer paused
 
@@ -127,6 +130,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
       _verifyLinkStillValid();
       // Đẩy ngay log YouTube vừa xem (trẻ thường thoát YouTube rồi mở lại app).
       if (_deviceCode != null) YouTubeService.instance.flushPending(_deviceCode!);
+      _refreshTodayApps();
       // Lưới an toàn: push FCM/Realtime có thể lỡ lúc chạy nền → lấy lại
       // danh sách app/web bị chặn mỗi lần quay lại app.
       _syncBlockingPolicies();
@@ -263,6 +267,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
 
     // Sprint 5: Sync app usage every 5 minutes
     _startUsageSync();
+    _refreshTodayApps();
 
     // Đồ án chuyên ngành: dữ liệu theo giờ do WorkManager gửi nền, không phụ thuộc màn hình này
     NativeService.scheduleHourlyUsageSync(ApiConstants.baseUrl)
@@ -469,6 +474,7 @@ _startHeartbeat();
         final hasPermission = await NativeService.hasUsageStatsPermission();
         if (!hasPermission) return;
         final usage = await NativeService.getAppUsage();
+        _applyTodayApps(usage);
         if (usage.isNotEmpty) {
           await _childRepo.syncAppUsage(_deviceCode!, usage);
           print('📊 [USAGE] Synced ${usage.length} apps to server');
@@ -476,6 +482,22 @@ _startHeartbeat();
       } catch (e) {
         print('❌ [USAGE] Sync error: $e');
       }
+    });
+  }
+
+  Future<void> _refreshTodayApps() async {
+    try {
+      if (!await NativeService.hasUsageStatsPermission()) return;
+      _applyTodayApps(await NativeService.getAppUsage());
+    } catch (e) {
+      print('❌ [TODAY_APPS] $e');
+    }
+  }
+
+  void _applyTodayApps(List<Map<String, dynamic>> usage) {
+    if (!mounted) return;
+    setState(() {
+      _todayApps = buildTodayAppRows(usage, excludePackages: const {'com.kidfun.mobile'});
     });
   }
 
@@ -1827,12 +1849,9 @@ _startHeartbeat();
   }
 
   Widget _buildAppUsageCard() {
-    final apps = [
-      {'emoji': '▶️', 'name': 'YouTube',   'used': 45, 'max': 60,  'color': const Color(0xFFEF4444), 'blocked': false},
-      {'emoji': '🎮', 'name': 'Roblox',    'used': 30, 'max': 45,  'color': const Color(0xFFF97316), 'blocked': false},
-      {'emoji': '📚', 'name': 'Khan Acad', 'used': 20, 'max': 120, 'color': const Color(0xFF10B981), 'blocked': false},
-      {'emoji': '🎵', 'name': 'TikTok',    'used': 0,  'max': 0,   'color': const Color(0xFFEF4444), 'blocked': true},
-    ];
+    final apps = _todayApps;
+    // Chưa đọc được (đang tải hoặc thiếu quyền Usage Access) → ẩn thẻ, không bịa số.
+    if (apps == null) return const SizedBox.shrink();
 
     return Container(
       decoration: AppTheme.glassCard(),
@@ -1849,75 +1868,49 @@ _startHeartbeat();
             ),
           ),
           const SizedBox(height: 12),
-          ...apps.map((app) => _buildAppRow(app)),
+          if (apps.isEmpty)
+            Text(
+              'Hôm nay con chưa dùng ứng dụng nào quá 1 phút.',
+              style: GoogleFonts.nunito(fontSize: 12, color: Colors.white.withOpacity(0.60)),
+            )
+          else
+            ...apps.map(_buildAppRow),
         ],
       ),
     );
   }
 
-  Widget _buildAppRow(Map app) {
-    final blocked = app['blocked'] as bool;
-    final used = app['used'] as int;
-    final max = app['max'] as int;
-    final color = app['color'] as Color;
-    final progress = max > 0 ? (used / max).clamp(0.0, 1.0) : 0.0;
-    final isOver = progress > 0.9;
-
-    return Opacity(
-      opacity: blocked ? 0.50 : 1.0,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Text(app['emoji'] as String, style: const TextStyle(fontSize: 18)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    app['name'] as String,
-                    style: GoogleFonts.nunito(fontSize: 13, color: Colors.white),
-                  ),
-                ),
-                blocked
-                    ? Row(
-                        children: [
-                          const Icon(Icons.lock_outline, size: 12, color: Color(0xFFFCA5A5)),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Bị chặn',
-                            style: GoogleFonts.nunito(
-                              fontSize: 11,
-                              color: const Color(0xFFFCA5A5),
-                            ),
-                          ),
-                        ],
-                      )
-                    : Text(
-                        '$used/${max}ph',
-                        style: GoogleFonts.nunito(
-                          fontSize: 11,
-                          color: Colors.white.withOpacity(0.60),
-                        ),
-                      ),
-              ],
-            ),
-            if (!blocked) ...[
-              const SizedBox(height: 4),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  backgroundColor: Colors.white.withOpacity(0.20),
-                  valueColor: AlwaysStoppedAnimation(
-                    isOver ? const Color(0xFFF97316) : color,
-                  ),
-                  minHeight: 6,
+  Widget _buildAppRow(TodayAppRow app) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  app.name,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.nunito(fontSize: 13, color: Colors.white),
                 ),
               ),
+              Text(
+                formatTodayMinutes(app.minutes),
+                style: GoogleFonts.nunito(fontSize: 11, color: Colors.white.withOpacity(0.60)),
+              ),
             ],
-          ],
-        ),
+          ),
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: app.share,
+              backgroundColor: Colors.white.withOpacity(0.20),
+              valueColor: const AlwaysStoppedAnimation(Color(0xFF10B981)),
+              minHeight: 6,
+            ),
+          ),
+        ],
       ),
     );
   }
