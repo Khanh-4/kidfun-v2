@@ -5,7 +5,9 @@ const { sendSuccess, sendError } = require('../middleware/responseHandler');
 const socketService = require('../services/socketService');
 const {
   hasRespondedToPing,
-  minutesSinceLastSeen
+  minutesSinceLastSeen,
+  isRecentlySeen,
+  withLiveStatus
 } = require('../utils/deviceStatus');
 
 /**
@@ -88,7 +90,8 @@ const getAllDevices = async (req, res) => {
         _count: { select: { sessions: true } }
       }
     });
-    sendSuccess(res, devices);
+    const now = new Date();
+    sendSuccess(res, devices.map((d) => withLiveStatus(d, now)));
   } catch (error) {
     console.error('Get devices error:', error);
     sendError(res, 'Failed to get devices', 500, 'INTERNAL_ERROR');
@@ -137,7 +140,7 @@ const getDeviceById = async (req, res) => {
       return sendError(res, 'Device not found', 404, 'NOT_FOUND');
     }
 
-    sendSuccess(res, device);
+    sendSuccess(res, withLiveStatus(device));
   } catch (error) {
     console.error('Get device error:', error);
     sendError(res, 'Failed to get device', 500, 'INTERNAL_ERROR');
@@ -547,7 +550,7 @@ const getDeviceStatus = async (req, res) => {
         osVersion: device.osVersion,
         profileId: device.profileId
       },
-      isOnline: device.isOnline,
+      isOnline: isRecentlySeen(device.lastSeen),
       lastSeen: device.lastSeen
     });
   } catch (error) {

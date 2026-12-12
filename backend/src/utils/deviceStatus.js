@@ -25,6 +25,30 @@
 
 const HEARTBEAT_INTERVAL_MS = 60 * 1000;
 
+// Cửa sổ HIỂN THỊ "Đang hoạt động" cho phụ huynh: 2,5 nhịp heartbeat, đủ chịu
+// một nhịp lỡ mà máy mất mạng vẫn chuyển "Ngoại tuyến" trong vòng ~2-3 phút.
+// Chỉ dùng để hiển thị — quyết định xoá thiết bị vẫn phải dò chủ động (xem trên).
+const ONLINE_DISPLAY_WINDOW_MS = 2.5 * HEARTBEAT_INTERVAL_MS;
+
+/**
+ * Máy có liên lạc gần đây không — thay cho cột `isOnline` khi trả về phụ huynh
+ * (flowtest 18 C6: máy im cả giờ vẫn "Đang hoạt động").
+ *
+ * @param {Date|string|null} lastSeen
+ * @param {Date} [now]
+ * @returns {boolean}
+ */
+function isRecentlySeen(lastSeen, now = new Date()) {
+  if (!lastSeen) return false;
+  return now.getTime() - new Date(lastSeen).getTime() <= ONLINE_DISPLAY_WINDOW_MS;
+}
+
+/** Bản sao thiết bị với `isOnline` tính theo `lastSeen`. */
+const withLiveStatus = (device, now = new Date()) => ({
+  ...device,
+  isOnline: isRecentlySeen(device.lastSeen, now),
+});
+
 /**
  * Máy trẻ đã trả lời ping chưa?
  *
@@ -65,6 +89,8 @@ function minutesSinceLastSeen(lastSeen, now = new Date()) {
 
 module.exports = {
   hasRespondedToPing,
+  isRecentlySeen,
+  withLiveStatus,
   minutesSinceLastSeen,
   HEARTBEAT_INTERVAL_MS,
 };

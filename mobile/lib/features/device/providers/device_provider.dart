@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/device_repository.dart';
@@ -28,9 +29,16 @@ class DeviceNotifier extends StateNotifier<DeviceState> {
   // nên bất kỳ thay đổi nào trên Device table đều refetch toàn bộ danh sách.
   late final RealtimeCallback _onDeviceChangedRealtime;
 
+  // Máy trẻ mất mạng thì bảng Device KHÔNG đổi gì (không ai ghi isOnline=false),
+  // nên Realtime không báo; server tính "online" theo lastSeen ở mỗi lần đọc,
+  // vì vậy phải tự đọc lại định kỳ thì máy im lặng mới chuyển "Ngoại tuyến".
+  static const _statusRefreshInterval = Duration(seconds: 60);
+  Timer? _statusRefreshTimer;
+
   DeviceNotifier() : super(DeviceLoading()) {
     _setupRealtimeListeners();
     fetchDevices();
+    _statusRefreshTimer = Timer.periodic(_statusRefreshInterval, (_) => fetchDevices());
   }
 
   void _setupRealtimeListeners() {
@@ -135,6 +143,7 @@ class DeviceNotifier extends StateNotifier<DeviceState> {
 
   @override
   void dispose() {
+    _statusRefreshTimer?.cancel();
     print('🔌 [DeviceProvider] Removing Realtime listeners');
     RealtimeService.instance.removeDeviceLinkedListener(_onDeviceChangedRealtime);
     RealtimeService.instance.removeDeviceOnlineListener(_onDeviceChangedRealtime);
