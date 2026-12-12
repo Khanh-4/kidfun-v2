@@ -1,5 +1,6 @@
 const prisma = require('../utils/prisma');
 const { sendSuccess, sendError } = require('../middleware/responseHandler');
+const { extensionStatusLabel, aiCategoryLabel, warningTitle } = require('../utils/activityLabels');
 
 // GET /api/profiles/:id/activity-history?date=YYYY-MM-DD
 exports.getActivityHistory = async (req, res) => {
@@ -60,7 +61,7 @@ exports.getActivityHistory = async (req, res) => {
         type: 'TIME_EXTENSION',
         timestamp: ext.createdAt,
         title: `Xin thêm ${ext.requestMinutes} phút`,
-        description: `Trạng thái: ${ext.status}`,
+        description: `Trạng thái: ${extensionStatusLabel(ext.status)}`,
         icon: 'access_time',
       });
     }
@@ -88,7 +89,7 @@ exports.getActivityHistory = async (req, res) => {
       activities.push({
         type: 'AI_ALERT',
         timestamp: a.createdAt,
-        title: `⚠️ Cảnh báo AI: ${a.category}`,
+        title: `⚠️ Cảnh báo AI: ${aiCategoryLabel(a.category)}`,
         description: a.summary,
         icon: 'psychology',
       });
@@ -102,7 +103,7 @@ exports.getActivityHistory = async (req, res) => {
       activities.push({
         type: 'WARNING',
         timestamp: w.warnedAt,
-        title: `Cảnh báo: ${w.message}`,
+        title: warningTitle(w),
         description: null,
         icon: 'notifications',
       });

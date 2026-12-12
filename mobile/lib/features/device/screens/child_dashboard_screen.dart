@@ -681,22 +681,17 @@ _startHeartbeat();
   void _checkSoftWarning() {
     if (!_isLimitEnabled) return;
 
-    // Trigger <= 30 minutes
-    if (_remainingSeconds <= 30 * 60 && !_hasShown30m) {
+    // Vượt nhiều mốc cùng lúc (vd mở máy khi còn 12 phút) thì chỉ báo mốc thấp
+    // nhất; trước đây báo cả mốc 30 lẫn 15, lịch sử ghi "SOFT_30 - Còn 15 phút".
+    if (_remainingSeconds <= 5 * 60 && !_hasShown5m) {
+      _hasShown30m = _hasShown15m = _hasShown5m = true;
+      _showWarningDialog('SOFT_5', 'Còn 5 phút!', 'Con còn 5 phút. Sắp hết giờ rồi!');
+    } else if (_remainingSeconds <= 15 * 60 && !_hasShown15m) {
+      _hasShown30m = _hasShown15m = true;
+      _showWarningDialog('SOFT_15', 'Còn 15 phút', 'Con còn 15 phút. Hãy hoàn thành việc đang làm nhé!');
+    } else if (_remainingSeconds <= 30 * 60 && !_hasShown30m) {
       _hasShown30m = true;
       _showWarningDialog('SOFT_30', 'Còn 30 phút', 'Con còn 30 phút sử dụng thiết bị hôm nay.');
-    }
-
-    // Trigger <= 15 minutes
-    if (_remainingSeconds <= 15 * 60 && !_hasShown15m) {
-      _hasShown15m = true;
-      _showWarningDialog('SOFT_15', 'Còn 15 phút', 'Con còn 15 phút. Hãy hoàn thành việc đang làm nhé!');
-    }
-
-    // Trigger <= 5 minutes
-    if (_remainingSeconds <= 5 * 60 && !_hasShown5m) {
-      _hasShown5m = true;
-      _showWarningDialog('SOFT_5', 'Còn 5 phút!', 'Con còn 5 phút. Sắp hết giờ rồi!');
     }
   }
 
