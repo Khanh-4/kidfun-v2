@@ -1,4 +1,11 @@
 const prisma = require('../utils/prisma');
+const { VN_OFFSET_MS } = require('../utils/vnTime');
+const { profileUsageSeconds } = require('../utils/usageTime');
+
+// Đánh dấu snapshot tính "Thời gian màn hình" theo phiên dùng máy; snapshot cũ
+// (tổng từng app) không có dấu này sẽ được tính lại khi xem.
+const SCREEN_TIME_SOURCE = 'sessions';
+exports.SCREEN_TIME_SOURCE = SCREEN_TIME_SOURCE;
 
 exports.generateDailyReport = async (profileId, date) => {
   const start = new Date(date);
@@ -69,6 +76,7 @@ async function aggregateData(profileId, start, end) {
     sosAlerts,
     aiAlerts,
     timeExtensions,
+    screenSeconds,
   ] = await Promise.all([
     prisma.appUsageLog.findMany({ where: { profileId, date: inRange } }),
     prisma.youTubeLog.findMany({ where: { profileId, watchedAt: inRange } }),
@@ -90,10 +98,20 @@ async function aggregateData(profileId, start, end) {
     prisma.timeExtensionRequest.count({
       where: { profileId, createdAt: inRange, status: 'APPROVED' },
     }),
+    // start/end là 00:00 UTC của ngày được chọn; phiên dùng máy có giờ thật nên
+    // lấy theo ngày giờ VN (00:00 VN = 17:00 UTC hôm trước).
+    profileUsageSeconds(
+      profileId,
+      new Date(start.getTime() - VN_OFFSET_MS),
+      new Date(end.getTime() - VN_OFFSET_MS),
+    ),
   ]);
 
-  // 1. App usage
-  const totalScreenSeconds = appLogs.reduce((sum, l) => sum + l.usageSeconds, 0);
+  // 1. Thời gian màn hình: cùng nguồn với đồng hồ "Đã dùng" của máy trẻ (flowtest 18
+  // J1). Tổng từng app chỉ dùng cho Top apps — Android tính cả lúc màn khoá KidFun
+  // còn hiện khi máy ngủ nên tổng này cao hơn thời gian màn hình bật.
+  const totalScreenSeconds = screenSeconds;
+  const appUsageSeconds = appLogs.reduce((sum, l) => sum + l.usageSeconds, 0);
 
   const appMap = {};
   for (const log of appLogs) {
@@ -139,6 +157,8 @@ async function aggregateData(profileId, start, end) {
   return {
     totalScreenSeconds,
     totalScreenMinutes: Math.round(totalScreenSeconds / 60),
+    appUsageSeconds,
+    screenTimeSource: SCREEN_TIME_SOURCE,
     topApps,
     youtubeStats,
     locationStats,

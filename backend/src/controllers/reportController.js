@@ -1,6 +1,9 @@
 const prisma = require('../utils/prisma');
 const { sendSuccess, sendError } = require('../middleware/responseHandler');
-const { generateDailyReport, generateWeeklyReport } = require('../services/reportService');
+const { generateDailyReport, generateWeeklyReport, SCREEN_TIME_SOURCE } = require('../services/reportService');
+
+// Snapshot cũ tính "Thời gian màn hình" bằng tổng từng app — tính lại theo phiên.
+const isOutdated = (report) => report?.data?.screenTimeSource !== SCREEN_TIME_SOURCE;
 
 // GET /api/profiles/:id/reports/daily?date=YYYY-MM-DD
 exports.getDailyReport = async (req, res) => {
@@ -17,7 +20,7 @@ exports.getDailyReport = async (req, res) => {
     });
 
     const isToday = isSameDay(date, new Date());
-    if (!report || isToday) {
+    if (!report || isToday || isOutdated(report)) {
       report = await generateDailyReport(profileId, date);
     }
 
@@ -50,7 +53,7 @@ exports.getWeeklyReport = async (req, res) => {
 
     const now = new Date();
     const isThisWeek = monday.getTime() + 7 * 24 * 60 * 60 * 1000 > now.getTime();
-    if (!report || isThisWeek) {
+    if (!report || isThisWeek || isOutdated(report)) {
       report = await generateWeeklyReport(profileId, monday);
     }
 
