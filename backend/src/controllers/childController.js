@@ -342,17 +342,29 @@ const heartbeat = async (req, res) => {
       return sendError(res, 'Invalid device code', 404, 'INVALID_DEVICE_CODE');
     }
 
-    // Update session
+    const existing = await prisma.session.findUnique({ where: { id: Number(sessionId) } });
+    if (!existing || existing.deviceId !== device.id) {
+      return sendError(res, 'Session not found', 404, 'NOT_FOUND');
+    }
+
+    // Phụ huynh có thể gán máy sang hồ sơ khác khi phiên đang mở (flowtest 18
+    // C7): theo hồ sơ HIỆN TẠI của thiết bị, chuyển phiên sang đó luôn — nếu
+    // không, máy trẻ chạy theo hạn mức cũ tới khi phiên khởi động lại và thời
+    // gian dùng bị ghi cho hồ sơ cũ.
+    const profileId = device.profileId ?? existing.profileId;
     const session = await prisma.session.update({
-      where: { id: Number(sessionId) },
-      data: { totalMinutes: elapsedMinutes }
+      where: { id: existing.id },
+      data: {
+        totalMinutes: elapsedMinutes,
+        ...(profileId !== existing.profileId && { profileId }),
+      }
     });
 
-    // Update latest usage log
+    // Update latest usage log — theo thiết bị, không theo hồ sơ: log mở lúc còn
+    // hồ sơ cũ được đóng ở đây, log kế tiếp mở cho hồ sơ mới.
     const now = new Date();
     const latestLog = await prisma.usageLog.findFirst({
       where: {
-        profileId: session.profileId,
         deviceId: session.deviceId,
         endTime: null
       },
@@ -389,9 +401,12 @@ const heartbeat = async (req, res) => {
     });
 
     // Calculate remaining time (includes bonus)
-    const { remainingMinutes, remainingSeconds } = await calcRemaining(session.profileId, device.id);
+    const { remainingMinutes, remainingSeconds, dailyLimitMinutes, bonusMinutes } =
+      await calcRemaining(session.profileId, device.id);
 
-    sendSuccess(res, { remainingMinutes, remainingSeconds });
+    // limitMinutes: tổng hạn mức hôm nay — máy trẻ cập nhật nhãn "/ Xh hôm nay"
+    // khi hồ sơ (hoặc hạn mức) đổi mà không cần chờ refetch.
+    sendSuccess(res, { remainingMinutes, remainingSeconds, limitMinutes: dailyLimitMinutes + bonusMinutes });
   } catch (error) {
     console.error('Heartbeat error:', error);
     sendError(res, 'Failed to update heartbeat', 500, 'INTERNAL_ERROR');
@@ -446,10 +461,10 @@ const endSession = async (req, res) => {
       }
     });
 
-    // Close all open usage logs
+    // Close all open usage logs của thiết bị (kể cả log mở dưới hồ sơ trước khi
+    // phụ huynh gán máy sang hồ sơ khác).
     await prisma.usageLog.updateMany({
       where: {
-        profileId: session.profileId,
         deviceId: session.deviceId,
         endTime: null
       },
@@ -461,7 +476,6 @@ const endSession = async (req, res) => {
     // Update durationSeconds cho logs đã close
     const openLogs = await prisma.usageLog.findMany({
       where: {
-        profileId: session.profileId,
         deviceId: session.deviceId,
         endTime: now
       }

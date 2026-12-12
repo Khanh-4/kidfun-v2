@@ -169,7 +169,10 @@ const updateDevice = async (req, res) => {
       return sendError(res, 'Device not found', 404, 'NOT_FOUND');
     }
 
-    sendSuccess(res, { message: 'Device updated successfully' });
+    // App phụ huynh đọc data.device sau khi gán hồ sơ (flowtest 18 C7).
+    const updated = await prisma.device.findUnique({ where: { id: parseInt(req.params.id) } });
+    const [live] = await withLiveStatuses(prisma, [updated]);
+    sendSuccess(res, { message: 'Device updated successfully', device: live });
   } catch (error) {
     console.error('Update device error:', error);
     sendError(res, 'Failed to update device', 500, 'INTERNAL_ERROR');
