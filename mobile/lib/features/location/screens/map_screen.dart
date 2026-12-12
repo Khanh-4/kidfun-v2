@@ -178,7 +178,17 @@ class _MapScreenState extends State<MapScreen> {
     return coordinates;
   }
 
-  Future<void> _drawGeofences() async {
+  // Các lần vẽ nối đuôi nhau: deleteAll/create chạy song song làm sót hoặc mất vòng.
+  Future<void> _drawQueue = Future.value();
+
+  Future<void> _drawGeofences() {
+    _drawQueue = _drawQueue.then((_) => _redrawGeofences()).catchError((e) {
+      print('Lỗi vẽ vùng an toàn: $e');
+    });
+    return _drawQueue;
+  }
+
+  Future<void> _redrawGeofences() async {
     if (_polygonManager == null) return;
     await _polygonManager!.deleteAll();
     _tempGeofencePolygon = null;
@@ -199,6 +209,28 @@ class _MapScreenState extends State<MapScreen> {
     if (_isAddingMode && _tempLat != null && _tempLng != null) {
       await _drawTempGeofence();
     }
+    await _nudgeCamera();
+  }
+
+  // Mapbox đổi annotation nhưng không vẽ lại khung hình cho tới khi camera di
+  // chuyển — vùng vừa thêm không hiện, vùng vừa xoá vẫn còn (flowtest 18 G5/G8).
+  // triggerRepaint() không đủ (đo trên emulator 12/12); nhích zoom một chút
+  // (không thấy bằng mắt) thì vẽ lại chắc chắn.
+  static const _repaintZoomNudge = 0.0001;
+  static const _repaintDelay = Duration(milliseconds: 400);
+  bool _nudgeUp = true;
+
+  Future<void> _nudgeCamera() async {
+    // Mapbox áp dữ liệu nguồn ở luồng nền: nhích ngay thì khung hình vẽ lại trước
+    // khi dữ liệu mới tới. Chờ một nhịp ngắn rồi mới nhích.
+    await Future.delayed(_repaintDelay);
+    final map = _mapboxMap;
+    if (map == null || !mounted) return;
+    final camera = await map.getCameraState();
+    _nudgeUp = !_nudgeUp; // đổi chiều mỗi lần để zoom không trôi dần
+    await map.setCamera(mapbox.CameraOptions(
+      zoom: camera.zoom + (_nudgeUp ? _repaintZoomNudge : -_repaintZoomNudge),
+    ));
   }
 
   Future<void> _drawTempGeofence() async {
