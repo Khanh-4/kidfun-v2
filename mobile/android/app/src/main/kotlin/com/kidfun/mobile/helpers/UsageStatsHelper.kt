@@ -4,6 +4,8 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import com.kidfun.mobile.usage.HourlyBucketer
+import com.kidfun.mobile.usage.UsageEventReader
 import java.util.Calendar
 
 class UsageStatsHelper(private val context: Context) {
@@ -44,35 +46,47 @@ class UsageStatsHelper(private val context: Context) {
             }
     }
 
+    /**
+     * Thời gian dùng từng app từ 00:00 hôm nay (giờ máy) tới bây giờ, theo sự kiện mở/đóng app.
+     * Không dùng queryUsageStats(INTERVAL_DAILY): sau nửa đêm bucket ngày hôm trước còn trùng
+     * khoảng truy vấn nên Top apps chép nguyên số của ngày cũ (flowtest 18, 13/12).
+     */
     fun getTodayUsage(): List<Map<String, Any>> {
-        val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val cal = Calendar.getInstance()
         cal.set(Calendar.HOUR_OF_DAY, 0)
         cal.set(Calendar.MINUTE, 0)
         cal.set(Calendar.SECOND, 0)
         cal.set(Calendar.MILLISECOND, 0)
+        val startOfDay = cal.timeInMillis
+        val now = System.currentTimeMillis()
 
-        val stats = usm.queryUsageStats(
-            UsageStatsManager.INTERVAL_DAILY,
-            cal.timeInMillis,
-            System.currentTimeMillis()
-        ) ?: return emptyList()
+        // Đọc lùi thêm để biết app nào đang mở lúc nửa đêm; phần trước 00:00 bị cắt bỏ.
+        val events = UsageEventReader.read(context, startOfDay - LOOKBACK_MS, now)
+        val totals = HourlyBucketer.totalsByPackage(
+            events, startOfDay, now, UsageEventReader.launcherPackages(context)
+        )
 
-        return stats
-            .filter { it.totalTimeInForeground > 60_000L } // > 1 phút
-            .sortedByDescending { it.totalTimeInForeground }
-            .map { stat ->
+        val pm = context.packageManager
+        return totals
+            .filter { it.value > MIN_USAGE_SECONDS }
+            .entries
+            .sortedByDescending { it.value }
+            .map { (packageName, seconds) ->
                 val appName = try {
-                    val pm = context.packageManager
-                    pm.getApplicationLabel(pm.getApplicationInfo(stat.packageName, 0)).toString()
+                    pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
                 } catch (e: Exception) {
-                    stat.packageName
+                    packageName
                 }
                 mapOf(
-                    "packageName" to stat.packageName,
+                    "packageName" to packageName,
                     "appName" to appName,
-                    "usageSeconds" to (stat.totalTimeInForeground / 1000).toInt()
+                    "usageSeconds" to seconds
                 )
             }
+    }
+
+    companion object {
+        private const val LOOKBACK_MS = 3 * 60 * 60 * 1000L
+        private const val MIN_USAGE_SECONDS = 60 // > 1 phút, như trước
     }
 }

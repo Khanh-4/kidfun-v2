@@ -1,9 +1,6 @@
 package com.kidfun.mobile.usage
 
-import android.app.usage.UsageEvents
-import android.app.usage.UsageStatsManager
 import android.content.Context
-import android.content.Intent
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.work.Constraints
@@ -45,8 +42,8 @@ class HourlyUsageWorker(context: Context, params: WorkerParameters) : Worker(con
 
         val nowMs = System.currentTimeMillis()
         val windowStartMs = startOfYesterday(nowMs)
-        val ignored = setOf(ctx.packageName) + launcherPackages(ctx)
-        val buckets = HourlyBucketer.bucketize(readEvents(ctx, windowStartMs, nowMs), windowStartMs, nowMs, ignored)
+        val ignored = setOf(ctx.packageName) + UsageEventReader.launcherPackages(ctx)
+        val buckets = HourlyBucketer.bucketize(UsageEventReader.read(ctx, windowStartMs, nowMs), windowStartMs, nowMs, ignored)
 
         val sent = loadSent(prefs).filterKeys { hourOf(it) >= windowStartMs }.toMutableMap()
         val changed = buckets.filter { sent[keyOf(it)] != valueOf(it) }
@@ -87,32 +84,6 @@ class HourlyUsageWorker(context: Context, params: WorkerParameters) : Worker(con
             Log.w(TAG, "Luật tầng 1 lỗi, bỏ qua lần này: ${e.message}")
         }
         return Result.success()
-    }
-
-    private fun readEvents(ctx: Context, fromMs: Long, toMs: Long): List<UsageEventLite> {
-        val usm = ctx.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        val events = usm.queryEvents(fromMs, toMs) ?: return emptyList()
-        val result = mutableListOf<UsageEventLite>()
-        val event = UsageEvents.Event()
-        while (events.hasNextEvent()) {
-            events.getNextEvent(event)
-            val type = when (event.eventType) {
-                EVENT_RESUMED -> UsageEventLite.Type.RESUMED
-                EVENT_PAUSED -> UsageEventLite.Type.PAUSED
-                EVENT_SCREEN_NON_INTERACTIVE -> UsageEventLite.Type.SCREEN_OFF
-                EVENT_DEVICE_SHUTDOWN -> UsageEventLite.Type.SHUTDOWN
-                else -> null
-            } ?: continue
-            result += UsageEventLite(event.timeStamp, event.packageName ?: "", type)
-        }
-        return result
-    }
-
-    private fun launcherPackages(ctx: Context): Set<String> {
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        return ctx.packageManager.queryIntentActivities(intent, 0)
-            .mapNotNull { it.activityInfo?.packageName }
-            .toSet()
     }
 
     private fun post(baseUrl: String, deviceCode: String, batch: List<HourlyBucket>, ctx: Context): Int {
@@ -159,12 +130,6 @@ class HourlyUsageWorker(context: Context, params: WorkerParameters) : Worker(con
         // shared_preferences của Flutter lưu ở file này với tiền tố "flutter."
         private const val FLUTTER_PREFS = "FlutterSharedPreferences"
         private const val FLUTTER_DEVICE_CODE_KEY = "flutter.device_code"
-
-        // Mã sự kiện của UsageEvents.Event (ACTIVITY_RESUMED/PAUSED trùng mã MOVE_TO_FOREGROUND/BACKGROUND cũ)
-        private const val EVENT_RESUMED = 1
-        private const val EVENT_PAUSED = 2
-        private const val EVENT_SCREEN_NON_INTERACTIVE = 16
-        private const val EVENT_DEVICE_SHUTDOWN = 26
 
         private const val MAX_BATCH = 500
         private const val TIMEOUT_MS = 20_000

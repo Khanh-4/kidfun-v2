@@ -41,6 +41,26 @@ object HourlyBucketer {
         return splitByHour(intervals, windowStartMs, nowMs)
     }
 
+    /**
+     * Tổng giây dùng từng app trong [windowStartMs, nowMs) — cho Top apps "hôm nay".
+     * Phiên mở trước windowStart bị cắt tại windowStart; app đang mở tính tới nowMs.
+     */
+    fun totalsByPackage(
+        events: List<UsageEventLite>,
+        windowStartMs: Long,
+        nowMs: Long,
+        ignoredPackages: Set<String>,
+    ): Map<String, Int> {
+        val intervals = buildIntervals(events.sortedBy { it.timeMs }, nowMs)
+            .filter { it.packageName !in ignoredPackages }
+        val totalMs = mutableMapOf<String, Long>()
+        for (interval in intervals) {
+            val ms = minOf(interval.endMs, nowMs) - maxOf(interval.startMs, windowStartMs)
+            if (ms > 0) totalMs[interval.packageName] = (totalMs[interval.packageName] ?: 0L) + ms
+        }
+        return totalMs.mapValues { (it.value / 1000L).toInt() }.filterValues { it > 0 }
+    }
+
     private fun buildIntervals(sorted: List<UsageEventLite>, nowMs: Long): List<Interval> {
         val intervals = mutableListOf<Interval>()
         val lastCloseMs = mutableMapOf<String, Long>()
