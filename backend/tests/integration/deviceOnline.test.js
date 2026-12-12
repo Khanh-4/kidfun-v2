@@ -42,6 +42,25 @@ describe('trạng thái online của thiết bị', () => {
     expect(byId[alive.id]).toBe(true);
   });
 
+  it('máy tắt màn hình (heartbeat dừng) nhưng vẫn gửi vị trí là online', async () => {
+    const profile = await prisma.profile.create({ data: { userId: user.id, profileName: 'Bé' } });
+    const sleeping = await prisma.device.create({
+      data: {
+        userId: user.id, profileId: profile.id, deviceName: 'sleeping', deviceCode: `online_sleep_${STAMP}`,
+        isOnline: true, lastSeen: new Date(Date.now() - 10 * MINUTE),
+      },
+    });
+    await prisma.locationLog.create({
+      data: { profileId: profile.id, deviceId: sleeping.id, latitude: 10.8, longitude: 106.7 },
+    });
+
+    const list = await request(app).get('/api/devices').set(auth());
+    const status = await request(app).get(`/api/devices/${sleeping.id}/status`).set(auth());
+
+    expect(list.body.data.find((d) => d.id === sleeping.id).isOnline).toBe(true);
+    expect(status.body.data.isOnline).toBe(true);
+  });
+
   it('chi tiết và trạng thái cũng tính theo lastSeen', async () => {
     const detail = await request(app).get(`/api/devices/${silent.id}`).set(auth());
     const status = await request(app).get(`/api/devices/${silent.id}/status`).set(auth());
