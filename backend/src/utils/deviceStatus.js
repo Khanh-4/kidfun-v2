@@ -43,11 +43,33 @@ function isRecentlySeen(lastSeen, now = new Date()) {
   return now.getTime() - new Date(lastSeen).getTime() <= ONLINE_DISPLAY_WINDOW_MS;
 }
 
-/** Bản sao thiết bị với `isOnline` tính theo `lastSeen`. */
-const withLiveStatus = (device, now = new Date()) => ({
-  ...device,
-  isOnline: isRecentlySeen(device.lastSeen, now),
-});
+/**
+ * Gắn `isOnline` cho các thiết bị: online khi `lastSeen` HOẶC lần gửi vị trí
+ * gần nhất còn trong cửa sổ. Tắt màn hình máy trẻ thì phiên tạm dừng, heartbeat
+ * ngừng nên `lastSeen` đứng yên — nhưng dịch vụ vị trí chạy nền vẫn gửi 30s/lần,
+ * tức máy vẫn kết nối (đo trên emulator 12/12). Không ghi đè `lastSeen` vì
+ * calcRemaining dùng nó để cắt log mở của máy im lặng (PR #399).
+ *
+ * @param {import('@prisma/client').PrismaClient} prisma
+ * @param {Array<{id:number, profileId:number|null, lastSeen:Date|null}>} devices
+ * @param {Date} [now]
+ */
+async function withLiveStatuses(prisma, devices, now = new Date()) {
+  const profileIds = [...new Set(devices.map((d) => d.profileId).filter((id) => id != null))];
+  const recentLocations = profileIds.length === 0 ? [] : await prisma.locationLog.groupBy({
+    by: ['deviceId'],
+    where: {
+      profileId: { in: profileIds },
+      createdAt: { gte: new Date(now.getTime() - ONLINE_DISPLAY_WINDOW_MS) },
+    },
+    _max: { createdAt: true },
+  });
+  const sendingLocation = new Set(recentLocations.map((r) => r.deviceId));
+  return devices.map((d) => ({
+    ...d,
+    isOnline: sendingLocation.has(d.id) || isRecentlySeen(d.lastSeen, now),
+  }));
+}
 
 /**
  * Máy trẻ đã trả lời ping chưa?
@@ -90,7 +112,7 @@ function minutesSinceLastSeen(lastSeen, now = new Date()) {
 module.exports = {
   hasRespondedToPing,
   isRecentlySeen,
-  withLiveStatus,
+  withLiveStatuses,
   minutesSinceLastSeen,
   HEARTBEAT_INTERVAL_MS,
 };

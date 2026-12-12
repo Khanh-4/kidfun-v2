@@ -6,8 +6,7 @@ const socketService = require('../services/socketService');
 const {
   hasRespondedToPing,
   minutesSinceLastSeen,
-  isRecentlySeen,
-  withLiveStatus
+  withLiveStatuses
 } = require('../utils/deviceStatus');
 
 /**
@@ -90,8 +89,7 @@ const getAllDevices = async (req, res) => {
         _count: { select: { sessions: true } }
       }
     });
-    const now = new Date();
-    sendSuccess(res, devices.map((d) => withLiveStatus(d, now)));
+    sendSuccess(res, await withLiveStatuses(prisma, devices));
   } catch (error) {
     console.error('Get devices error:', error);
     sendError(res, 'Failed to get devices', 500, 'INTERNAL_ERROR');
@@ -140,7 +138,8 @@ const getDeviceById = async (req, res) => {
       return sendError(res, 'Device not found', 404, 'NOT_FOUND');
     }
 
-    sendSuccess(res, withLiveStatus(device));
+    const [live] = await withLiveStatuses(prisma, [device]);
+    sendSuccess(res, live);
   } catch (error) {
     console.error('Get device error:', error);
     sendError(res, 'Failed to get device', 500, 'INTERNAL_ERROR');
@@ -550,7 +549,7 @@ const getDeviceStatus = async (req, res) => {
         osVersion: device.osVersion,
         profileId: device.profileId
       },
-      isOnline: isRecentlySeen(device.lastSeen),
+      isOnline: (await withLiveStatuses(prisma, [device]))[0].isOnline,
       lastSeen: device.lastSeen
     });
   } catch (error) {
