@@ -205,7 +205,43 @@ class _WebFilterScreenState extends State<WebFilterScreen> with SingleTickerProv
     }
   }
 
+  Future<bool> _confirmDeleteCustomDomain(String domain) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
+        title: Text('Xoá tên miền?',
+            style: GoogleFonts.nunito(
+                fontWeight: FontWeight.w700, color: AppColors.slate800)),
+        content: Text(
+          'Bé sẽ vào được $domain trở lại sau khi xoá.',
+          style: GoogleFonts.nunito(color: AppColors.slate600, fontSize: 14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text('Hủy',
+                style: GoogleFonts.nunito(color: AppColors.slate500)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.danger,
+                minimumSize: Size.zero,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 20, vertical: 10)),
+            child: Text('Xoá',
+                style: GoogleFonts.nunito(fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
+    );
+    return confirm == true;
+  }
+
   Future<void> _deleteCustomDomain(String domain) async {
+    if (!await _confirmDeleteCustomDomain(domain)) return;
     try {
       await _repository.deleteCustomDomain(widget.profileId, domain);
       await _loadData();
