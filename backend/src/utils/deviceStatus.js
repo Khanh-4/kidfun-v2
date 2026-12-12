@@ -30,6 +30,11 @@ const HEARTBEAT_INTERVAL_MS = 60 * 1000;
 // Chỉ dùng để hiển thị — quyết định xoá thiết bị vẫn phải dò chủ động (xem trên).
 const ONLINE_DISPLAY_WINDOW_MS = 2.5 * HEARTBEAT_INTERVAL_MS;
 
+// Cửa sổ cho tín hiệu VỊ TRÍ: tắt màn hình thì Android giãn nhịp gửi vị trí chạy
+// nền — đo trên emulator 12/12 (45 phút): trung vị 150s, lớn nhất 215s. Dùng
+// 150s thì máy tắt màn hình nhấp nháy online/ngoại tuyến; 240s phủ được.
+const LOCATION_ONLINE_WINDOW_MS = 4 * 60 * 1000;
+
 /**
  * Máy có liên lạc gần đây không — thay cho cột `isOnline` khi trả về phụ huynh
  * (flowtest 18 C6: máy im cả giờ vẫn "Đang hoạt động").
@@ -60,7 +65,7 @@ async function withLiveStatuses(prisma, devices, now = new Date()) {
     by: ['deviceId'],
     where: {
       profileId: { in: profileIds },
-      createdAt: { gte: new Date(now.getTime() - ONLINE_DISPLAY_WINDOW_MS) },
+      createdAt: { gte: new Date(now.getTime() - LOCATION_ONLINE_WINDOW_MS) },
     },
     _max: { createdAt: true },
   });

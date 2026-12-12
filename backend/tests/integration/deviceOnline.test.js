@@ -50,8 +50,12 @@ describe('trạng thái online của thiết bị', () => {
         isOnline: true, lastSeen: new Date(Date.now() - 10 * MINUTE),
       },
     });
+    // Lần gửi vị trí gần nhất cách 3,5 phút — nhịp thật khi tắt màn hình.
     await prisma.locationLog.create({
-      data: { profileId: profile.id, deviceId: sleeping.id, latitude: 10.8, longitude: 106.7 },
+      data: {
+        profileId: profile.id, deviceId: sleeping.id, latitude: 10.8, longitude: 106.7,
+        createdAt: new Date(Date.now() - 3.5 * MINUTE),
+      },
     });
 
     const list = await request(app).get('/api/devices').set(auth());
