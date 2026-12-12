@@ -12,6 +12,21 @@ const { effectiveDailyLimit } = require('../utils/dailyLimit');
 // Heartbeat 60s; im lặng quá 3 phút coi như máy đã tắt/app chết.
 const STALE_DEVICE_MS = 3 * 60 * 1000;
 
+// Mốc kết thúc cho log còn mở, theo từng máy: máy im lặng quá STALE_DEVICE_MS
+// thì cắt ở lastSeen của nó, còn lại đếm tới `now`.
+const openLogEnds = async (usageLogs, now) => {
+  const deviceIds = [...new Set(usageLogs.filter((l) => l.durationSeconds === null).map((l) => l.deviceId))];
+  if (deviceIds.length === 0) return new Map();
+  const devices = await prisma.device.findMany({
+    where: { id: { in: deviceIds } },
+    select: { id: true, lastSeen: true },
+  });
+  return new Map(devices.map((d) => {
+    const lastSeen = d.lastSeen ? new Date(d.lastSeen) : null;
+    return [d.id, lastSeen && now - lastSeen > STALE_DEVICE_MS ? lastSeen : now];
+  }));
+};
+
 const calcRemaining = async (profileId, deviceId) => {
   const { startOfDay, endOfDay, dayOfWeek } = vnQuotaDayRange();
 
@@ -56,15 +71,16 @@ const calcRemaining = async (profileId, deviceId) => {
   });
 
   const now = new Date();
-  // Log mở của phiên đã chết (máy tắt / khởi động lại): app gọi today-limit
-  // TRƯỚC session/start, nên nếu đếm tới `now` thì thời gian tắt máy bị tính là
-  // đã dùng. Máy im lặng quá STALE_DEVICE_MS → cắt ở lastSeen (như startSession).
-  const device = await prisma.device.findUnique({ where: { id: deviceId }, select: { lastSeen: true } });
-  const lastSeen = device?.lastSeen ? new Date(device.lastSeen) : null;
-  const openLogEnd = lastSeen && now - lastSeen > STALE_DEVICE_MS ? lastSeen : now;
+  // Log mở của phiên đã chết (máy tắt / khởi động lại / máy cũ sau khi ghép lại):
+  // nếu đếm tới `now` thì thời gian máy chết bị tính là đã dùng. Máy im lặng quá
+  // STALE_DEVICE_MS → cắt ở lastSeen CỦA CHÍNH MÁY TẠO LOG. Trước đây lấy lastSeen
+  // của máy đang hỏi, nên log mở của máy cũ (vẫn cùng hồ sơ) cứ được đếm tới now
+  // và đồng hồ trẻ chạy gấp đôi (flowtest 18, 12/12).
+  const openLogEndByDevice = await openLogEnds(usageLogs, now);
   const totalSeconds = usageLogs.reduce((sum, log) => {
     if (log.durationSeconds !== null) return sum + log.durationSeconds;
     // Open log — count elapsed time since startTime, capped at end-of-day
+    const openLogEnd = openLogEndByDevice.get(log.deviceId) ?? now;
     const effectiveEnd = openLogEnd < endOfDay ? openLogEnd : endOfDay;
     return sum + Math.max(0, Math.floor((effectiveEnd - new Date(log.startTime)) / 1000));
   }, 0);
