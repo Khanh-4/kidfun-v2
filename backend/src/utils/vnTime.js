@@ -54,4 +54,21 @@ function vnQuotaDayRange(at = new Date()) {
   };
 }
 
-module.exports = { vnDayRange, vnQuotaDayRange, VN_OFFSET_MS, QUOTA_DAY_START_HOUR };
+/**
+ * Ngày lịch theo giờ VN chứa `at`, dạng 00:00 UTC của ngày đó — cùng định dạng
+ * khoá periodStart của ReportSnapshot (new Date('YYYY-MM-DD')).
+ */
+function vnDateKey(at = new Date()) {
+  return new Date(vnDayRange(at).startOfDay.getTime() + VN_OFFSET_MS);
+}
+
+/** Thứ Hai (theo giờ VN) của tuần chứa `at`, cùng định dạng với vnDateKey. */
+function vnWeekMondayKey(at = new Date()) {
+  const { dayOfWeek } = vnDayRange(at);
+  const daysSinceMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+  return new Date(vnDateKey(at).getTime() - daysSinceMonday * DAY_MS);
+}
+
+module.exports = {
+  vnDayRange, vnQuotaDayRange, vnDateKey, vnWeekMondayKey, VN_OFFSET_MS, QUOTA_DAY_START_HOUR,
+};

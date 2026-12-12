@@ -1,6 +1,9 @@
 const prisma = require('../utils/prisma');
 const { sendSuccess, sendError } = require('../middleware/responseHandler');
 const { generateDailyReport, generateWeeklyReport, SCREEN_TIME_SOURCE } = require('../services/reportService');
+const { vnDateKey, vnWeekMondayKey } = require('../utils/vnTime');
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Snapshot cũ tính "Thời gian màn hình" bằng tổng từng app — tính lại theo phiên.
 const isOutdated = (report) => report?.data?.screenTimeSource !== SCREEN_TIME_SOURCE;
@@ -9,9 +12,11 @@ const isOutdated = (report) => report?.data?.screenTimeSource !== SCREEN_TIME_SO
 exports.getDailyReport = async (req, res) => {
   try {
     const profileId = parseInt(req.params.id);
-    const dateStr = req.query.date || new Date().toISOString().split('T')[0];
-    const date = new Date(dateStr);
-    date.setHours(0, 0, 0, 0);
+    // "Hôm nay" theo giờ VN: lúc 00:00–06:59 VN server (UTC) vẫn ở hôm trước —
+    // so theo UTC thì báo cáo hôm nay bị coi là ngày đã qua và trả bản lưu cũ mãi.
+    const today = vnDateKey();
+    const date = req.query.date ? new Date(req.query.date) : today;
+    date.setUTCHours(0, 0, 0, 0);
 
     let report = await prisma.reportSnapshot.findUnique({
       where: {
@@ -19,7 +24,7 @@ exports.getDailyReport = async (req, res) => {
       },
     });
 
-    const isToday = isSameDay(date, new Date());
+    const isToday = date.getTime() === today.getTime();
     if (!report || isToday || isOutdated(report)) {
       report = await generateDailyReport(profileId, date);
     }
@@ -34,16 +39,9 @@ exports.getDailyReport = async (req, res) => {
 exports.getWeeklyReport = async (req, res) => {
   try {
     const profileId = parseInt(req.params.id);
-    let monday;
-
-    if (req.query.weekStart) {
-      monday = new Date(req.query.weekStart);
-    } else {
-      monday = new Date();
-      const diff = monday.getDay() === 0 ? 6 : monday.getDay() - 1;
-      monday.setDate(monday.getDate() - diff);
-    }
-    monday.setHours(0, 0, 0, 0);
+    const thisMonday = vnWeekMondayKey();
+    const monday = req.query.weekStart ? new Date(req.query.weekStart) : thisMonday;
+    monday.setUTCHours(0, 0, 0, 0);
 
     let report = await prisma.reportSnapshot.findUnique({
       where: {
@@ -51,8 +49,7 @@ exports.getWeeklyReport = async (req, res) => {
       },
     });
 
-    const now = new Date();
-    const isThisWeek = monday.getTime() + 7 * 24 * 60 * 60 * 1000 > now.getTime();
+    const isThisWeek = monday.getTime() + WEEK_MS > thisMonday.getTime();
     if (!report || isThisWeek || isOutdated(report)) {
       report = await generateWeeklyReport(profileId, monday);
     }
@@ -62,9 +59,3 @@ exports.getWeeklyReport = async (req, res) => {
     return sendError(res, err.message, 500);
   }
 };
-
-function isSameDay(d1, d2) {
-  return d1.getFullYear() === d2.getFullYear() &&
-    d1.getMonth() === d2.getMonth() &&
-    d1.getDate() === d2.getDate();
-}
