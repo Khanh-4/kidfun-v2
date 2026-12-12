@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../data/report_repository.dart';
+import '../utils/chart_axis.dart';
 
 class WeeklyReportTab extends StatefulWidget {
   final int profileId;
@@ -134,7 +135,8 @@ class _WeeklyReportTabState extends State<WeeklyReportTab> {
   Widget _buildBarChart() {
     final maxY = _dailyMinutes.isEmpty ? 60.0 :
       (_dailyMinutes.reduce((a, b) => a > b ? a : b));
-    final maxBarY = maxY > 0 ? maxY * 1.25 : 60.0;
+    final axis = minutesAxis(maxY);
+    final maxBarY = axis.maxY;
 
     return Container(
       decoration: BoxDecoration(
@@ -174,9 +176,9 @@ class _WeeklyReportTabState extends State<WeeklyReportTab> {
                     leftTitles: AxisTitles(sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 36,
-                      interval: maxBarY > 120 ? 60 : 30,
+                      interval: axis.interval,
                       getTitlesWidget: (v, _) => Text(
-                        v > 0 ? '${v.toInt()}m' : '',
+                        formatAxisMinutes(v),
                         style: const TextStyle(fontSize: 9, color: Colors.grey),
                       ),
                     )),
@@ -197,7 +199,7 @@ class _WeeklyReportTabState extends State<WeeklyReportTab> {
                   ),
                   gridData: FlGridData(
                     show: true,
-                    horizontalInterval: maxBarY > 120 ? 60 : 30,
+                    horizontalInterval: axis.interval,
                     getDrawingHorizontalLine: (_) => FlLine(color: Colors.grey.shade100, strokeWidth: 1),
                     drawVerticalLine: false,
                   ),
