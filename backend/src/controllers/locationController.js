@@ -91,7 +91,7 @@ exports.postLocation = async (req, res) => {
     }
 
     // Kiểm tra geofence events (Task 4)
-    await checkGeofenceEvents(device.profile.id, latitude, longitude, io);
+    await checkGeofenceEvents(device.profile.id, latitude, longitude, io, log);
 
     return sendSuccess(res, { id: log.id }, 201);
   } catch (err) {

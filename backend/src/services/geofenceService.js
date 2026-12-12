@@ -1,39 +1,41 @@
 const prisma = require('../utils/prisma');
 const { haversineDistance } = require('../utils/geoUtils');
 
-// In-memory cache: { "profileId_geofenceId": true/false (isInside) }
-const geofenceState = new Map();
+// Trạng thái "trong/ngoài vùng" lấy từ điểm vị trí TRƯỚC ĐÓ của cùng máy trong DB,
+// không giữ trong bộ nhớ: trên Vercel mỗi instance có bộ nhớ riêng nên Map cũ làm
+// mất lần rời đầu tiên và nhân ba lần vào (flowtest 18, 12/12).
+const isInsideFence = (fence, lat, lng) =>
+  haversineDistance(lat, lng, fence.latitude, fence.longitude) <= fence.radius;
 
 /**
  * Kiểm tra ENTER/EXIT cho tất cả geofences active của profile.
- * Gọi mỗi khi nhận GPS mới từ child.
+ * Gọi mỗi khi nhận GPS mới từ child, SAU khi đã lưu `currentLog` (LocationLog).
  */
-exports.checkGeofenceEvents = async (profileId, lat, lng, _io) => {
+exports.checkGeofenceEvents = async (profileId, lat, lng, _io, currentLog) => {
   const socketService = require('./socketService');
   const io = socketService.io;
   try {
     const geofences = await prisma.geofence.findMany({
       where: { profileId, isActive: true },
     });
+    if (geofences.length === 0 || !currentLog) return;
+
+    const previous = await prisma.locationLog.findFirst({
+      where: { profileId, deviceId: currentLog.deviceId, id: { lt: currentLog.id } },
+      orderBy: { id: 'desc' },
+    });
+    if (!previous) return;
 
     for (const fence of geofences) {
-      const distance = haversineDistance(lat, lng, fence.latitude, fence.longitude);
-      const isInside = distance <= fence.radius;
-      const cacheKey = `${profileId}_${fence.id}`;
-      const wasInside = geofenceState.get(cacheKey);
+      // Điểm trước có từ trước khi tạo vùng → chưa có mốc, không báo
+      if (previous.createdAt < fence.createdAt) continue;
 
-      // First check → ghi nhớ trạng thái, không emit event
-      if (wasInside === undefined) {
-        geofenceState.set(cacheKey, isInside);
-        continue;
-      }
-
-      // Không thay đổi → bỏ qua
+      const isInside = isInsideFence(fence, lat, lng);
+      const wasInside = isInsideFence(fence, previous.latitude, previous.longitude);
       if (wasInside === isInside) continue;
 
       // Trạng thái thay đổi → tạo GeofenceEvent
       const eventType = isInside ? 'ENTER' : 'EXIT';
-      geofenceState.set(cacheKey, isInside);
 
       const event = await prisma.geofenceEvent.create({
         data: {
