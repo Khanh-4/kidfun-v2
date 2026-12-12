@@ -3,30 +3,13 @@ const { sendSuccess, sendError } = require('../middleware/responseHandler');
 const { vnQuotaDayRange } = require('../utils/vnTime');
 const { extensionMinutes } = require('../utils/extensionGrant');
 const { effectiveDailyLimit } = require('../utils/dailyLimit');
+const { openLogEnds, sumUsageSeconds } = require('../utils/usageTime');
 
 // Helper: calculate remaining minutes for a profile today, including bonus.
 // KHÔNG cache: cache in-memory trên Vercel nằm riêng từng instance, clearCache
 // lúc phụ huynh lưu hạn mức chỉ xoá được instance xử lý request đó — các instance
 // khác trả remainingSeconds cũ kèm limitMinutes mới, app trẻ hiện "Đã dùng" sai
 // (đo thật 2026-10-28: limit=245p nhưng remaining=18282s ≈ 305p).
-// Heartbeat 60s; im lặng quá 3 phút coi như máy đã tắt/app chết.
-const STALE_DEVICE_MS = 3 * 60 * 1000;
-
-// Mốc kết thúc cho log còn mở, theo từng máy: máy im lặng quá STALE_DEVICE_MS
-// thì cắt ở lastSeen của nó, còn lại đếm tới `now`.
-const openLogEnds = async (usageLogs, now) => {
-  const deviceIds = [...new Set(usageLogs.filter((l) => l.durationSeconds === null).map((l) => l.deviceId))];
-  if (deviceIds.length === 0) return new Map();
-  const devices = await prisma.device.findMany({
-    where: { id: { in: deviceIds } },
-    select: { id: true, lastSeen: true },
-  });
-  return new Map(devices.map((d) => {
-    const lastSeen = d.lastSeen ? new Date(d.lastSeen) : null;
-    return [d.id, lastSeen && now - lastSeen > STALE_DEVICE_MS ? lastSeen : now];
-  }));
-};
-
 const calcRemaining = async (profileId, deviceId) => {
   const { startOfDay, endOfDay, dayOfWeek } = vnQuotaDayRange();
 
@@ -77,13 +60,7 @@ const calcRemaining = async (profileId, deviceId) => {
   // của máy đang hỏi, nên log mở của máy cũ (vẫn cùng hồ sơ) cứ được đếm tới now
   // và đồng hồ trẻ chạy gấp đôi (flowtest 18, 12/12).
   const openLogEndByDevice = await openLogEnds(usageLogs, now);
-  const totalSeconds = usageLogs.reduce((sum, log) => {
-    if (log.durationSeconds !== null) return sum + log.durationSeconds;
-    // Open log — count elapsed time since startTime, capped at end-of-day
-    const openLogEnd = openLogEndByDevice.get(log.deviceId) ?? now;
-    const effectiveEnd = openLogEnd < endOfDay ? openLogEnd : endOfDay;
-    return sum + Math.max(0, Math.floor((effectiveEnd - new Date(log.startTime)) / 1000));
-  }, 0);
+  const totalSeconds = sumUsageSeconds(usageLogs, openLogEndByDevice, endOfDay, now);
   const usedMinutes = Math.round(totalSeconds / 60);
 
   // Get bonus from active session started TODAY only
