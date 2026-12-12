@@ -1,6 +1,7 @@
 import '../../../core/network/dio_client.dart';
 import '../../../core/constants/api_constants.dart';
 
+
 class AppUsageEntry {
   final String packageName;
   final String appName;
@@ -25,6 +26,14 @@ class AppUsageEntry {
       deviceName: json['deviceName'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'packageName': packageName,
+        'appName': appName,
+        'usageSeconds': usageSeconds,
+        'deviceId': deviceId,
+        'deviceName': deviceName,
+      };
 
   String get formattedDuration {
     final h = usageSeconds ~/ 3600;

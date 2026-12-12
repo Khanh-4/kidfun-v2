@@ -4,6 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/school_mode_repository.dart';
 import '../data/app_usage_repository.dart';
+import '../utils/app_list.dart';
 
 class SchoolModeScreen extends StatefulWidget {
   final int profileId;
@@ -384,7 +385,10 @@ class _SchoolModeScreenState extends State<SchoolModeScreen> {
     // Fetch danh sách app từ thiết bị con (via AppUsageRepository.getAllApps)
     List<AppUsageEntry> serverApps = [];
     try {
-      serverApps = await _appUsageRepo.getAllApps(widget.profileId);
+      final raw = await _appUsageRepo.getAllApps(widget.profileId);
+      serverApps = mergeAppsByPackage(raw.map((a) => a.toJson()))
+          .map(AppUsageEntry.fromJson)
+          .toList();
     } catch (_) {}
 
     if (!mounted) return;

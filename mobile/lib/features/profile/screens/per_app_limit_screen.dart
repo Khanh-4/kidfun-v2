@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/network/dio_client.dart';
+import '../utils/app_list.dart';
 
 class PerAppTimeLimitScreen extends StatefulWidget {
   final int profileId;
@@ -48,7 +49,7 @@ class _PerAppTimeLimitScreenState extends State<PerAppTimeLimitScreen> {
 
       if (mounted) {
         setState(() {
-          _apps = appsData.map<Map<String, dynamic>>((e) => Map<String, dynamic>.from(e)).toList();
+          _apps = mergeAppsByPackage(appsData.map((e) => Map<String, dynamic>.from(e)));
           _limits = limitsData.map<Map<String, dynamic>>((e) => Map<String, dynamic>.from(e)).toList();
         });
       }

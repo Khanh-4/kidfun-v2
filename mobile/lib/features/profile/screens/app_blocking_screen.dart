@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../data/app_usage_repository.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../utils/app_list.dart';
 
 class AppBlockingScreen extends StatefulWidget {
   final int profileId;
@@ -48,7 +49,8 @@ class _AppBlockingScreenState extends State<AppBlockingScreen> {
       final blockedSet = blocked.map((b) => b.packageName).toSet();
 
       final Map<String, AppUsageEntry> appMap = {
-        for (final a in apps) a.packageName: a,
+        for (final a in apps)
+          if (a.packageName != kidfunPackage) a.packageName: a,
       };
       for (final b in blocked) {
         if (!appMap.containsKey(b.packageName)) {
