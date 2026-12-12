@@ -1008,6 +1008,13 @@ _startHeartbeat();
         if (!mounted) return;
         print('💓 [HEARTBEAT] ping successful. server=${result.remainingSeconds}s');
 
+        // Phụ huynh gán máy sang hồ sơ khác (hoặc đổi hạn mức) — server tính theo
+        // hồ sơ hiện tại; cập nhật nhãn "/ Xh hôm nay" và "Đã dùng" cho khớp.
+        final serverLimit = result.limitMinutes;
+        if (serverLimit != null && serverLimit > 0 && serverLimit != _currentTotalLimitMinutes) {
+          setState(() => _currentTotalLimitMinutes = serverLimit);
+        }
+
         // Sync countdown nếu lệch > 10s so với server (tránh drift dài hạn)
         if (_isLimitEnabled && _endTime != null) {
           final localRemaining =

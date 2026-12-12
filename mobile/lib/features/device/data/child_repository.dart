@@ -221,13 +221,22 @@ class HeartbeatResult {
   final int remainingSeconds;
   final bool isBlocked;
 
-  HeartbeatResult({required this.remainingMinutes, required this.remainingSeconds, required this.isBlocked});
+  /// Tổng hạn mức hôm nay theo hồ sơ hiện tại của thiết bị (null với server cũ).
+  final int? limitMinutes;
+
+  HeartbeatResult({
+    required this.remainingMinutes,
+    required this.remainingSeconds,
+    required this.isBlocked,
+    this.limitMinutes,
+  });
 
   factory HeartbeatResult.fromJson(Map<String, dynamic> json) {
     return HeartbeatResult(
       remainingMinutes: json['remainingMinutes'] as int? ?? 0,
       remainingSeconds: json['remainingSeconds'] as int? ?? (json['remainingMinutes'] as int? ?? 0) * 60,
       isBlocked: json['isBlocked'] as bool? ?? false,
+      limitMinutes: json['limitMinutes'] as int?,
     );
   }
 }
