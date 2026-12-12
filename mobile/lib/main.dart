@@ -293,6 +293,8 @@ void main() async {
          profileName: profileName,
          payload: 'SOS_ALERT:${message.data['sosId'] ?? ''}',
        );
+       // Bật pop-up ngay, không chờ kênh Realtime (hay rớt).
+       RealtimeService.instance.emitSosAlertSignal();
      }
 
      // Đồ án chuyên ngành (T7.4): cảnh báo hành vi lúc app đang mở — tự hiện thông báo cục bộ.
