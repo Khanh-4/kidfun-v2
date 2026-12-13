@@ -98,6 +98,16 @@ WEEKS = {
             "Dời sang tuần 9: đo pin/độ trễ, dữ liệu thật, khảo sát phụ huynh.",
         ],
     ),
+    9: (
+        "07/12/2026\n–\n13/12/2026",
+        [
+            "Kiểm thử hồi quy toàn hệ thống (flowtest 18) trên 2 máy ảo.",
+            "Sửa 17 lỗi (PR #397–#413): quên mật khẩu, đồng hồ trẻ, vùng an toàn, "
+            "trạng thái online, gán hồ sơ.",
+            "Báo cáo khớp đồng hồ máy trẻ; sửa lỗi khung 00:00–07:00 giờ VN.",
+            "Tồn đọng: đo pin/độ trễ, dữ liệu thật, khảo sát, báo cáo cuối.",
+        ],
+    ),
 }
 
 CONTENT_PT = 10.5

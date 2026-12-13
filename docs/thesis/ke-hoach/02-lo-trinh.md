@@ -28,6 +28,8 @@ việc mở rộng ở [04-huong-phat-trien.md](04-huong-phat-trien.md).
 | 5 | 09/11 – 15/11 | T7.5 tab AI Insights; flowtest mới; bắt đầu tích luỹ dữ liệu và phản hồi thật | **Đã đạt** (T7 xong 11/11); làm thêm T8.4 + flowtest 14 |
 | 6 | 16/11 – 22/11 | T8.1 đo độ trễ tầng 1, T8.2 đo pin trước/sau theo [flowtest 14](../../flowtest/14-do-tre-canh-bao-va-pin.md) | Số liệu RQ4 |
 | 7 | 23/11 – 29/11 | T8.3, T8.5 đánh giá trên dữ liệu thật (chạy lại kiểm định T8.4 trên đó), khảo sát câu giải thích | Kết quả đánh giá cuối |
+| 8 | 30/11 – 06/12 | Phiếu tuần 7 (#392); báo cáo giữa kì, nộp 04/12 (#393); flowtest 05 B6 đạt (hết khoá oan qua đêm); điều tra "connection error" trên máy test (chờ logcat); phiếu tuần 8 (#395); flowtest 18 hồi quy toàn bộ (#396); T8.1–T8.3, khảo sát dời sang tuần 9 |
+| 9 | 07/12 – 13/12 | Chạy flowtest 18 trên 2 emulator (trẻ + phụ huynh), sửa 17 lỗi: OTP quên mật khẩu, mã thiết bị, giới hạn giờ (#397); dữ liệu mẫu "Ứng dụng hôm nay", pop-up SOS (#398); đồng hồ trẻ chạy gấp đôi (#399); vùng an toàn (#400); trạng thái online theo `lastSeen` + vị trí (#401–#403); app trùng (#404); xác nhận xoá tên miền (#405); nhãn trục biểu đồ (#406); câu chữ lịch sử (#407); app phụ huynh văng sau buộc dừng (#408); thời gian màn hình báo cáo = phiên như đồng hồ trẻ (#409, J1 3h23m = 3h23m); gán máy sang hồ sơ khác có hiệu lực ngay (#410); lỗi khung 00:00–07:00 giờ VN: báo cáo Hôm nay (#411), màn khoá +24h (#412), Top apps chép ngày cũ (#413); phiếu tuần 9. T8.1–T8.3, khảo sát, T9.1 vẫn tồn |
 | 8 | 30/11 – 06/12 | T9.1 viết báo cáo, T9.2 slide | Bản nháp báo cáo gửi GVHD |
 | 9 | 07/12 – 13/12 | T9.3 demo, sửa theo góp ý, dự phòng | Báo cáo, slide, demo hoàn chỉnh |
 
