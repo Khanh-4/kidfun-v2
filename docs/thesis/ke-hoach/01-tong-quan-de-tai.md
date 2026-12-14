@@ -28,7 +28,7 @@ Chuyển KidFun từ **phản ứng sau sự việc** sang **dự báo và cản
 | RQ1 | Mô hình nào dự đoán tổng thời gian ngày mai tốt nhất (cơ sở, XGBoost, Prophet, LSTM)? Mô hình phức tạp có thật sự hơn mô hình cơ sở khi dữ liệu ngắn? | `docs/thesis/06`, `07` |
 | RQ2 | Xác suất "ngày mai vượt giới hạn" có đủ tin cậy (phân biệt tốt, hiệu chỉnh tốt) để gửi cảnh báo trước? | `docs/thesis/07` |
 | RQ3 | Isolation Forest, DBSCAN, Autoencoder bắt được kiểu bất thường nào, với precision/recall bao nhiêu? | `docs/thesis/08` |
-| RQ4 | Tầng 1 trên máy báo nhanh hơn chấm theo lô bao nhiêu, và tốn thêm bao nhiêu pin? | T8 (chưa có số đo) |
+| RQ4 | Tầng 1 trên máy báo nhanh hơn chấm theo lô bao nhiêu, và tốn thêm bao nhiêu pin? | `docs/thesis/11` (pin: số đo gián tiếp) |
 | RQ5 | Phản hồi đúng/sai của phụ huynh giảm báo nhầm bao nhiêu mà vẫn giữ recall? | `docs/thesis/09` (mô phỏng); T8 (dữ liệu thật) |
 
 ## 4 module

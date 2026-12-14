@@ -8,16 +8,24 @@
 
 - [x] T8.1.1 Viết kịch bản: dùng máy lúc 0h–2h sáng và tăng đột biến game buổi chiều, ghi giờ bắt đầu chính xác
   ([flowtest 14](../../../flowtest/14-do-tre-canh-bao-va-pin.md) phần A, 12/11).
-- [ ] T8.1.2 Người test chạy ≥ 5 lần mỗi kịch bản trên ≥ 2 dòng máy (chờ: người test).
-- [ ] T8.1.3 Tính độ trễ = giờ phụ huynh nhận FCM − giờ bắt đầu bất thường; so với chấm theo lô (sáng hôm sau).
-- [ ] T8.1.4 Đếm precision/recall của luật tầng 1 trên các lần chạy.
+- [x] T8.1.2 ~~Người test chạy ≥ 5 lần mỗi kịch bản trên ≥ 2 dòng máy~~ — **thu gọn 14/12**: Khánh quyết định không
+  chờ người test; chạy luật khuya trên emulator (máy trẻ + máy phụ huynh), vài lần trong một đêm, ghi rõ hạn chế
+  (máy ảo, ít lần lặp, một dòng máy).
+- [x] T8.1.3 Tính độ trễ = giờ phụ huynh nhận FCM − giờ bắt đầu bất thường; so với chấm theo lô (sáng hôm sau).
+- [x] T8.1.4 Đếm precision/recall của luật tầng 1 trên các lần chạy: emulator đêm 14–15/12 đúng 3/3 (2 báo đúng, 1 đối chứng
+  không báo), trễ 26,8 và 26,9 phút từ lúc bắt đầu dùng; phần trên dữ liệu thật thuộc T8.3.
+
+  Kết quả: [11-rq4-do-tre-va-chi-phi.md](../../11-rq4-do-tre-va-chi-phi.md) — dữ liệu thật trên production:
+  tầng 1 trung vị 64 phút (n = 38), tầng 2 trung vị 52,8 giờ (n = 6).
 
 ## T8.2 Tiêu hao pin (RQ4)
 
-- [ ] T8.2.1 Đo 24h bản mốc `5b0a0b0` (đồng bộ 5 phút/lần) và bản mới (gửi theo đợt + tầng 1), cùng máy, cùng kịch
+- [ ] T8.2.1 ~~Đo 24h bản mốc `5b0a0b0` (đồng bộ 5 phút/lần) và bản mới (gửi theo đợt + tầng 1), cùng máy, cùng kịch
   bản, theo `docs/flowtest/04-do-pin.md` + flowtest 14 phần B (chờ: người test). Rủi ro: bản mốc còn Socket.IO mà
-  server đã bỏ → có thể kết nối lại liên tục, làm pin bản mốc tốn hơn thực tế.
-- [ ] T8.2.2 Bảng so sánh: % pin do app, số lần đánh thức, số request mạng.
+  server đã bỏ → có thể kết nối lại liên tục, làm pin bản mốc tốn hơn thực tế.~~ — **thu gọn 14/12**: emulator
+  không đo được pin thật; thay bằng số đo gián tiếp ở T8.2.2, đo pin thật ghi vào hạn chế.
+- [x] T8.2.2 Bảng so sánh (gián tiếp, trên emulator): số lần worker đánh thức, số request mạng, dữ liệu gửi đi của
+  phần đồ án, so với đồng bộ 5 phút/lần đang có sẵn trong app.
 
 ## T8.3 Đánh giá trên dữ liệu thật
 
@@ -43,11 +51,11 @@
 - [x] T8.5.1 Chọn 20 câu giải thích (cả đúng và sai), làm phiếu khảo sát ngắn — `python -m models.survey --sim
   data/sim` → `ml/reports/t85_survey.md` (14 câu app dựng đúng + 6 câu ghép tình huống với câu của ngày khác, loại
   khác), đáp án `t85_answer_key.csv` (không gửi phụ huynh), mẫu nhập `t85_responses_template.csv` (16/11).
-- [ ] T8.5.2 Nhờ 5–10 phụ huynh chấm mức dễ hiểu 1–5 và đúng/sai.
-- [ ] T8.5.3 Tính tỷ lệ câu đúng và điểm trung bình — công cụ sẵn: `python -m models.survey --score phan_hoi.csv`
+- [ ] T8.5.2 ~~Nhờ 5–10 phụ huynh chấm mức dễ hiểu 1–5 và đúng/sai.~~ — **bỏ 14/12** (Khánh quyết định): không câu hỏi nghiên cứu nào phụ thuộc; phiếu đã làm xong (T8.5.1), ghi vào hạn chế / hướng phát triển.
+- [ ] T8.5.3 (bỏ cùng T8.5.2) Tính tỷ lệ câu đúng và điểm trung bình — công cụ sẵn: `python -m models.survey --score phan_hoi.csv`
   (điểm dễ hiểu TB, % câu đúng được công nhận, % câu sai bị phát hiện, % "Không chắc").
 
 ## T8.6 Bàn giao
 
-- [ ] T8.6.1 `docs/thesis/11-danh-gia-cuoi.md`: trả lời RQ1–RQ5 kèm số liệu, hạn chế.
+- [ ] T8.6.1 `docs/thesis/12-danh-gia-cuoi.md`: trả lời RQ1–RQ5 kèm số liệu, hạn chế.
 - [ ] T8.6.2 Cập nhật [03-rui-ro-va-ton-dong.md](../03-rui-ro-va-ton-dong.md) và [README](../README.md).
