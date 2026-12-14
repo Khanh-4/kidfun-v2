@@ -29,13 +29,18 @@
 
 ## T8.3 Đánh giá trên dữ liệu thật
 
-- [ ] T8.3.1 Xuất dữ liệu thật đã ẩn danh từ production (hỏi Khánh trước khi truy vấn production).
+- [x] T8.3.1 Xuất dữ liệu thật đã ẩn danh từ production (hỏi Khánh trước khi truy vấn production).
   Công cụ đã sẵn (16/11): `python -m models.real_eval --url … --save-pages data/real/snapshot.json` (chỉ đọc qua
   `thesis-data`, lưu snapshot một lần, báo cáo chỉ in "trẻ k") → `ml/reports/t83_real_data.md`; chạy thử trên DB test OK.
   Thiếu: API chỉ trả phản hồi ALLOWED_* của tầng 1 → chưa tính được tỷ lệ phụ huynh xác nhận đúng (T8.3.3).
-- [ ] T8.3.2 Chạy lại M1 trên dữ liệu thật: MAE so với MA7 (biết trước là ít dữ liệu, báo cáo trung thực).
-- [ ] T8.3.3 Chạy lại M2 tầng 2 và tầng 1: số cảnh báo/trẻ/tuần, tỷ lệ phụ huynh xác nhận đúng.
-- [ ] T8.3.4 RQ5 trên phản hồi thật: số báo nhầm trước và sau khi nới ngưỡng theo phản hồi.
+- [x] T8.3.2 Chạy lại M1 trên dữ liệu thật: MAE so với MA7 (biết trước là ít dữ liệu, báo cáo trung thực).
+  15/12: một trẻ thật, 12 ngày; gói M1 297,7 phút so với MA7 311,9 phút (chỉ mô tả).
+- [x] T8.3.3 Chạy lại M2 tầng 2 và tầng 1: số cảnh báo/trẻ/tuần, tỷ lệ phụ huynh xác nhận đúng.
+  15/12: tầng 2 đánh dấu 6/6 ngày; phụ huynh xác nhận đúng 17/43 (40%), lấy từ `BehaviorAlert`.
+- [x] T8.3.4 RQ5 trên phản hồi thật: số báo nhầm trước và sau khi nới ngưỡng theo phản hồi.
+  15/12: không đủ dữ liệu để kết luận (chia theo ngày có dữ liệu thì không thấy giảm rõ).
+
+  Kết quả: [12-t83-du-lieu-that.md](../../12-t83-du-lieu-that.md).
 
 ## T8.4 Kiểm định thống kê
 
@@ -57,5 +62,5 @@
 
 ## T8.6 Bàn giao
 
-- [ ] T8.6.1 `docs/thesis/12-danh-gia-cuoi.md`: trả lời RQ1–RQ5 kèm số liệu, hạn chế.
+- [ ] T8.6.1 `docs/thesis/13-danh-gia-cuoi.md`: trả lời RQ1–RQ5 kèm số liệu, hạn chế.
 - [ ] T8.6.2 Cập nhật [03-rui-ro-va-ton-dong.md](../03-rui-ro-va-ton-dong.md) và [README](../README.md).
