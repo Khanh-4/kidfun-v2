@@ -8,11 +8,12 @@
 
 - [x] T8.1.1 Viết kịch bản: dùng máy lúc 0h–2h sáng và tăng đột biến game buổi chiều, ghi giờ bắt đầu chính xác
   ([flowtest 14](../../../flowtest/14-do-tre-canh-bao-va-pin.md) phần A, 12/11).
-- [ ] T8.1.2 ~~Người test chạy ≥ 5 lần mỗi kịch bản trên ≥ 2 dòng máy~~ — **thu gọn 14/12**: Khánh quyết định không
+- [x] T8.1.2 ~~Người test chạy ≥ 5 lần mỗi kịch bản trên ≥ 2 dòng máy~~ — **thu gọn 14/12**: Khánh quyết định không
   chờ người test; chạy luật khuya trên emulator (máy trẻ + máy phụ huynh), vài lần trong một đêm, ghi rõ hạn chế
   (máy ảo, ít lần lặp, một dòng máy).
 - [x] T8.1.3 Tính độ trễ = giờ phụ huynh nhận FCM − giờ bắt đầu bất thường; so với chấm theo lô (sáng hôm sau).
-- [ ] T8.1.4 Đếm precision/recall của luật tầng 1 trên các lần chạy (emulator đêm 14–15/12; phần trên dữ liệu thật thuộc T8.3).
+- [x] T8.1.4 Đếm precision/recall của luật tầng 1 trên các lần chạy: emulator đêm 14–15/12 đúng 3/3 (2 báo đúng, 1 đối chứng
+  không báo), trễ 26,8 và 26,9 phút từ lúc bắt đầu dùng; phần trên dữ liệu thật thuộc T8.3.
 
   Kết quả: [11-rq4-do-tre-va-chi-phi.md](../../11-rq4-do-tre-va-chi-phi.md) — dữ liệu thật trên production:
   tầng 1 trung vị 64 phút (n = 38), tầng 2 trung vị 52,8 giờ (n = 6).

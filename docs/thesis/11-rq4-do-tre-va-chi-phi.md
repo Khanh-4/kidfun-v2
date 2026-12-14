@@ -60,13 +60,27 @@ lý do cần tầng 1.
 
 ## 2. Đo có kiểm soát trên emulator (kịch bản A1, đêm 14–15/12/2026)
 
-> **Đang chạy** (script `rq4-night/run.sh`, không commit; log ghi giờ UTC). Kết quả sẽ được điền vào mục này.
+Một script điều khiển cả hai emulator qua adb. Nó mở Chrome trên máy trẻ, vuốt trang mỗi 30 giây trong thời gian dùng,
+rồi tắt màn hình. Mỗi 15 giây, script đọc thanh thông báo của máy phụ huynh và ghi lần đầu thấy thông báo KidFun.
+Giờ server ghi cảnh báo lấy từ `BehaviorAlert` (hồ sơ test). Hồ sơ này chưa có mức thường ngày, nên luật khuya báo
+theo khung 0h–5h (`AFTER_MIDNIGHT`).
 
-| Lần | Dùng máy (giờ VN) | Mong đợi | Giờ server ghi cảnh báo | Giờ máy phụ huynh nhận | Độ trễ từ lúc bắt đầu dùng |
+| Lần | Dùng máy (giờ VN) | Máy trẻ gửi / server ghi | Máy phụ huynh hiện thông báo | Độ trễ từ lúc bắt đầu dùng | Kết quả |
 |---|---|---|---|---|---|
-| 1 | 00:05–00:20 (15 phút) | 1 cảnh báo "khuya" lúc 0h | | | |
-| 2 | 01:35–01:50 (15 phút) | 1 cảnh báo "khuya" lúc 1h | | | |
-| Đối chứng | 02:15–02:20 (5 phút) | **không** báo (dưới ngưỡng 10 phút) | | | |
+| 1 | 00:05:06–00:20:26 | 00:31:54 | 00:31:54–58 | **26,8 phút** | đúng 1 cảnh báo "lúc 0h trong 15 phút" |
+| 2 | 01:35:05–01:50:25 | 02:01:57 | 02:01:57–02:02:02 | **26,9 phút** | đúng 1 cảnh báo "lúc 1h trong 15 phút" |
+| Đối chứng | 02:15:04–02:20:12 (5 phút) | — | — | — | không báo (dưới ngưỡng 10 phút), đúng |
+
+- **3/3 lần đúng** (2 lần báo đúng, lần đối chứng không báo), không có thông báo thừa trong suốt đêm.
+- Độ trễ tách thành: khoảng 10 phút để đủ ngưỡng, khoảng 17 phút chờ worker chạy lần kế (cả hai lần gửi đều rơi
+  đúng nhịp :01 / :31 của lịch 30 phút bắt đầu từ 15:01, dù màn hình đã tắt), và dưới 1 giây gửi qua server + FCM.
+- Lần 2 cho thấy cơ chế xét lại giờ trước hoạt động: trẻ dùng máy trong ô 1h, nhưng tới lần chạy 02:01 (đã sang ô 2h)
+  worker mới báo, và vẫn báo đúng "lúc 1h".
+- So sánh: cũng lần dùng máy này, tầng 2 sớm nhất phải đợi tới 21:05 tối hôm sau mới chấm (khoảng 45 giờ, cộng độ trễ
+  GitHub ở mục 1.2).
+- Hạn chế riêng của mục này: chỉ 2 lần báo + 1 đối chứng trên một máy ảo. Emulator không vào chế độ Doze sâu như máy
+  thật, nên 27 phút là mức lý tưởng; trên máy thật (mục 1) trung vị luật khuya là 47 phút.
+- Log thô (giờ UTC) giữ ở máy Khánh, không commit. Đồng hồ emulator lệch server dưới 1 giây.
 
 ## 3. Chi phí trên máy trẻ (thay cho đo pin)
 
@@ -104,7 +118,8 @@ Quy ra một ngày:
 
 ## 4. Trả lời RQ4
 
-- **Nhanh hơn bao nhiêu:** tầng 1 báo sau trung vị **64 phút** (dữ liệu thật, n = 38), tầng 2 sau trung vị
+- **Nhanh hơn bao nhiêu:** tầng 1 báo sau trung vị **64 phút** (dữ liệu thật, n = 38; đo có kiểm soát trên emulator:
+  **27 phút** từ lúc trẻ bắt đầu dùng máy, 3/3 lần đúng), tầng 2 sau trung vị
   **52,8 giờ** (n = 6), tức nhanh hơn khoảng **50 lần**. Tầng 2 chậm một phần do thiết kế (phải đủ ngày, chấm lúc
   21:05 ngày sau), một phần do lịch GitHub Actions trễ trung vị 7,8 giờ.
 - **Tốn thêm bao nhiêu:** khoảng **1,7%** số request và **48** lần đánh thức ngắn (0,5 giây) mỗi ngày so với lượng app
@@ -114,8 +129,8 @@ Quy ra một ngày:
 
 - **Chưa đo pin thật** (mAh, % pin do app). Số đánh thức và số request chỉ là số đo gián tiếp. Đo 24 giờ trên máy thật
   theo `04-huong-dan-do-pin.md` là hướng phát triển.
-- **Độ trễ tính từ đầu giờ / đầu ngày**, không từ lúc trẻ bắt đầu dùng máy. Bảng có giờ bắt đầu chính xác chỉ có ở mục 2
-  (emulator, ít lần lặp, một dòng máy ảo).
+- **Độ trễ ở mục 1 tính từ đầu giờ / đầu ngày**, không từ lúc trẻ bắt đầu dùng máy. Giờ bắt đầu chính xác chỉ có ở
+  mục 2 (emulator, 3 lần chạy, một máy ảo).
 - **Mẫu nhỏ:** tầng 2 có 6 cảnh báo, luật khuya trên máy thật có 3. Hầu hết cảnh báo đến từ **một** máy thật, nên chưa
   nói được về sự khác nhau giữa các dòng máy (ví dụ Xiaomi, Samsung dời tác vụ nền mạnh hơn).
 - Cửa sổ đếm request chỉ 59 phút với màn hình sáng. Khi màn hình tắt, Android dời các vòng `Timer.periodic` và worker,
