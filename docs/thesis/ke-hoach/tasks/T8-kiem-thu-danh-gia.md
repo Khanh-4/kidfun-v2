@@ -62,5 +62,6 @@
 
 ## T8.6 Bàn giao
 
-- [ ] T8.6.1 `docs/thesis/13-danh-gia-cuoi.md`: trả lời RQ1–RQ5 kèm số liệu, hạn chế.
-- [ ] T8.6.2 Cập nhật [03-rui-ro-va-ton-dong.md](../03-rui-ro-va-ton-dong.md) và [README](../README.md).
+- [x] T8.6.1 ~~`docs/thesis/13-danh-gia-cuoi.md`~~ → gộp vào báo cáo cuối kì `BAO CAO DO AN CHUYEN NGANH/BaoCaoCuoiKi.pdf` (15/12): chương 7 trả lời RQ1–RQ5
+  kèm số liệu, mối đe doạ tính hợp lệ, phần lược bỏ.
+- [x] T8.6.2 (15/12) Cập nhật [03-rui-ro-va-ton-dong.md](../03-rui-ro-va-ton-dong.md) và [README](../README.md).
