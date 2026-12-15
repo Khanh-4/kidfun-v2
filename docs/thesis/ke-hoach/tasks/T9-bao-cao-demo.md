@@ -4,17 +4,14 @@
 
 ## T9.1 Báo cáo
 
-- [ ] T9.1.1 Chốt dàn ý theo mẫu của khoa (hoặc dạng bài báo nếu GVHD yêu cầu).
-- [ ] T9.1.2 Chương 1 — Giới thiệu: bối cảnh, vấn đề, RQ1–RQ5, đóng góp (lấy từ `thesis-topic01.pdf`).
-- [ ] T9.1.3 Chương 2 — Cơ sở lý thuyết và nghiên cứu liên quan: dự báo chuỗi thời gian, phát hiện bất thường, SHAP,
-  hiệu chỉnh xác suất; chỉ dùng nguồn đã kiểm chứng.
-- [ ] T9.1.4 Chương 3 — Dữ liệu: KidFun, LSApp, StudentLife, bộ mô phỏng (lấy từ `docs/thesis/02`, `03`, `05`).
-- [ ] T9.1.5 Chương 4 — Phương pháp và hệ thống: đặc trưng, mô hình, kiến trúc hai tầng, tích hợp (`docs/thesis/01`,
-  `09`, `10`).
-- [ ] T9.1.6 Chương 5 — Thực nghiệm và kết quả: M1, M2, phản hồi, pin, độ trễ (`docs/thesis/06–08`, `11`).
-- [ ] T9.1.7 Chương 6 — Kết luận, hạn chế, hướng phát triển (từ [04-huong-phat-trien.md](../04-huong-phat-trien.md)).
-- [ ] T9.1.8 Hình và bảng: kiến trúc, heatmap, bảng MAE, đường cong hiệu chỉnh, PR-AUC, pin trước/sau.
-- [ ] T9.1.9 Tài liệu tham khảo theo chuẩn của khoa; soát chính tả; gửi GVHD bản nháp.
+**Xong 15/12/2026:** `BAO CAO DO AN CHUYEN NGANH/BaoCaoCuoiKi.pdf` (+ `.docx`), 50 trang, dựng bằng `python3 bao_cao_cuoi_ki.py` (nội dung ở
+`noi_dung_cuoi_ki/`, hình ở `hinh_cuoi_ki.py`). Bố cục theo báo cáo giữa kì: mở đầu, 7 chương (tổng quan, cơ sở lý
+thuyết, dữ liệu, thiết kế, kết quả thực nghiệm, máy thật + dữ liệu thật, thảo luận), kết luận, 41 tài liệu, phụ lục.
+
+- [x] T9.1.1 Dàn ý theo mẫu báo cáo giữa kì.
+- [x] T9.1.2–T9.1.7 Các chương (tên chương khác dàn ý gốc: thêm chương 6 máy thật/dữ liệu thật, chương 7 thảo luận).
+- [x] T9.1.8 Hình và bảng (không có "pin trước/sau" vì chưa đo pin).
+- [ ] T9.1.9 Gửi GVHD bản nháp; Khánh soát lại bảng phân công (Phụ lục B) và lời cảm ơn.
 
 ## T9.2 Slide
 

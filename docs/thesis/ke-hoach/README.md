@@ -13,15 +13,15 @@ Kết quả thực nghiệm chi tiết **không chép lại ở đây**: chúng 
 | [04-huong-phat-trien.md](04-huong-phat-trien.md) | Việc mở rộng nếu dư thời gian và hướng phát triển sau đồ án |
 | [tasks/](tasks/) | Danh sách task lớn, mỗi task chia thành các subtask có tiêu chí "xong" |
 
-## Trạng thái nhanh (cập nhật 20/11/2026)
+## Trạng thái nhanh (cập nhật 15/12/2026)
 
 | Task | Nội dung | Trạng thái |
 |---|---|---|
 | [T0](tasks/T0-quan-ly.md) | Quản lý: phiếu theo dõi tuần, họp GVHD | Đang chạy hằng tuần (tuần 9 xong 13/12, PR `docs/phieu-tuan-9`) |
 | [T1–T6](tasks/T1-T6-da-xong.md) | Thu thập theo giờ, EDA, đặc trưng, mô phỏng, M1, M2 hai tầng, phản hồi, M3/M4 | Code xong; flowtest 10, 11, 13, 15, 16 PASS trên máy thật; flowtest 17 B1–B5 PASS (20/11) |
 | [T7](tasks/T7-tich-hop.md) | Tích hợp đầu cuối | **Xong**. Bàn giao: [10-tich-hop.md](../10-tich-hop.md) |
-| [T8](tasks/T8-kiem-thu-danh-gia.md) | Kiểm thử máy thật, đo pin, đánh giá cuối | T8.4 xong (kèm LiveLab, kết luận ghi chiều); **công cụ T8.3 sẵn** (`models.real_eval`); **phiếu T8.5.1 sẵn** (`ml/reports/t85_survey.md`); T8.1–T8.2 chờ flowtest 14 |
-| [T9](tasks/T9-bao-cao-demo.md) | Báo cáo, slide, demo | **T9.3.2 xong** (tài khoản demo, [demo-bao-ve.md](../demo-bao-ve.md)); báo cáo chưa viết |
+| [T8](tasks/T8-kiem-thu-danh-gia.md) | Kiểm thử máy thật, đo pin, đánh giá cuối | **Xong (thu gọn)**: T8.4 kiểm định; T8.1/T8.2 RQ4 đo trên production + emulator ([11](../11-rq4-do-tre-va-chi-phi.md)); T8.3 dữ liệu thật ([12](../12-t83-du-lieu-that.md)); T8.5 khảo sát bỏ (14/12); T8.6 gộp vào báo cáo cuối; pin chưa đo trực tiếp |
+| [T9](tasks/T9-bao-cao-demo.md) | Báo cáo, slide, demo | **T9.1 báo cáo cuối xong 15/12** (`BAO CAO DO AN CHUYEN NGANH/BaoCaoCuoiKi.pdf`, 50 trang, chờ GVHD góp ý); T9.3.2 xong (tài khoản demo, [demo-bao-ve.md](../demo-bao-ve.md)); còn slide T9.2, video dự phòng T9.3.3–T9.3.4 |
 
 Thay đổi lớn ngày 16/11 (chi tiết: mục "Bổ sung 16/11" trong [07](../07-ket-qua-m1-hoan-chinh.md), [08](../08-ket-qua-m2-tang2.md)):
 M1 đổi nhãn "vượt giới hạn" → **"dùng hết giờ"** (ROC-AUC 0,726 → 0,854, ngưỡng cảnh báo 0,8), Platt + kẹp, bỏ

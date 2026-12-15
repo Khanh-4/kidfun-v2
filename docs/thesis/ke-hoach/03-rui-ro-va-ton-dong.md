@@ -14,7 +14,7 @@
 | Build APK phụ huynh mới (#359, #360) → test lại flowtest 13 bước 4.2/4.3/5.1/5.1b | Khánh build, người test | Đóng T7 trên máy thật |
 | Flowtest 05 bước 5 (hạn mức 0 phút không làm nhảy đồng hồ, #351) | Người test | Đồng hồ đếm ngược |
 | Chọn bản mốc đo pin: giữ `5b0a0b0` (rủi ro Socket.IO, xem bảng Rủi ro) hay làm bản mốc sạch hơn | Khánh | T8.2 |
-| Hình thức báo cáo cuối (có phải viết dạng bài báo không), lịch nộp nháp và lịch bảo vệ | GVHD | T9 |
+| ~~Hình thức báo cáo cuối~~ — viết theo mẫu báo cáo giữa kì, xong 15/12 (`BaoCaoCuoiKi.pdf`, 50 trang); còn chờ GVHD góp ý bản nháp và lịch bảo vệ | GVHD | T9 |
 
 ## Rủi ro
 
