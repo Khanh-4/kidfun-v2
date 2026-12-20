@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 
 import docx
+import docx.text.paragraph
 from docx.oxml.ns import qn
 from docx.shared import Pt, Twips
 
@@ -108,6 +109,14 @@ WEEKS = {
             "Tồn đọng: đo pin/độ trễ, dữ liệu thật, khảo sát, báo cáo cuối.",
         ],
     ),
+    10: (
+        "14/12/2026\n–\n20/12/2026",
+        [
+            "Đo độ trễ cảnh báo; đánh giá trên dữ liệu thật.",
+            "Hoàn thành báo cáo cuối kì (50 trang).",
+            "Còn lại: slide, video demo dự phòng.",
+        ],
+    ),
 }
 
 CONTENT_PT = 10.5
@@ -195,6 +204,13 @@ def fill(doc, upto: int) -> None:
     gap = doc.tables[0]._element.getnext().getnext()
     if gap.tag == qn("w:p") and not "".join(gap.itertext()).strip():
         gap.getparent().remove(gap)
+    # Đoạn còn lại thu về 1pt: từ tuần 10 bảng tiến độ đầy trang 2.
+    keep = doc.tables[0]._element.getnext()
+    if keep.tag == qn("w:p") and not "".join(keep.itertext()).strip():
+        tiny = docx.text.paragraph.Paragraph(keep, doc._body)
+        tiny.paragraph_format.space_before = tiny.paragraph_format.space_after = Pt(0)
+        tiny.paragraph_format.line_spacing = Pt(1)
+        tiny.add_run().font.size = Pt(1)
 
     # Word bắt buộc có đoạn cuối sau bảng chữ ký; thu về 1pt để không sinh trang trắng.
     last = doc.paragraphs[-1]

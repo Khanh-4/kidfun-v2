@@ -8,7 +8,7 @@
 - [ ] T0.1.3 Chạy `python3 phieu_theo_doi.py N` (cần Word trên Windows) → `PhieuTheoDoiTuanN.pdf`; xem PDF không vỡ bảng.
 - [ ] T0.1.4 PR riêng `docs/phieu-theo-doi-tuanN`.
 
-Đã nộp: tuần 1 (PR #307), tuần 2 (PR #317), tuần 3 (PR `docs/phieu-theo-doi-tuan3`), tuần 4 (PR `docs/phieu-theo-doi-tuan4`, viết 06/11), tuần 5 (PR `docs/phieu-theo-doi-tuan5`, viết 15/11), tuần 6 (PR `docs/phieu-theo-doi-tuan6`, viết 22/11), tuần 7 (PR `docs/phieu-theo-doi-tuan7`, viết 29/11), tuần 8 (PR #395, viết 05/12), tuần 9 (PR `docs/phieu-tuan-9`, viết 13/12).
+Đã nộp: tuần 1 (PR #307), tuần 2 (PR #317), tuần 3 (PR `docs/phieu-theo-doi-tuan3`), tuần 4 (PR `docs/phieu-theo-doi-tuan4`, viết 06/11), tuần 5 (PR `docs/phieu-theo-doi-tuan5`, viết 15/11), tuần 6 (PR `docs/phieu-theo-doi-tuan6`, viết 22/11), tuần 7 (PR `docs/phieu-theo-doi-tuan7`, viết 29/11), tuần 8 (PR #395, viết 05/12), tuần 9 (PR #414, viết 13/12), tuần 10 (PR `docs/phieu-tuan-10`, viết 20/12).
 
 ## T0.2 Làm việc với GVHD
 
