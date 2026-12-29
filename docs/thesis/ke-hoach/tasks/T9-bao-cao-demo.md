@@ -15,8 +15,13 @@ thuyết, dữ liệu, thiết kế, kết quả thực nghiệm, máy thật + 
 
 ## T9.2 Slide
 
-- [ ] T9.2.1 15–20 slide: vấn đề → câu hỏi → dữ liệu → mô hình → kết quả → demo → kết luận.
-- [ ] T9.2.2 Chuẩn bị câu trả lời cho câu hỏi dễ gặp: vì sao dùng mô phỏng, LSTM không hơn MA7 thì sao, quyền riêng tư.
+- [x] T9.2.1 `SlideThuyetTrinh.pptx`: 12 slide + 2 dự phòng, dựng bằng `slide_thuyet_trinh.py` (giảng viên yêu cầu 10–15 slide,
+  trình bày 8 phút, hỏi đáp 4 phút). Còn chèn video demo vào slide Demo.
+  File `.pptx` bản 1 đã gộp phần nhóm sửa trên Google Slides, nên **đừng chạy lại `slide_thuyet_trinh.py`** (ghi đè mất).
+  Biểu đồ vẽ bằng hình khối vì Google Slides không hiện biểu đồ PowerPoint.
+  Bản 2 để so sánh: `SlideThuyetTrinh_v2.pptx` (đồ án cơ sở → góp ý của GVHD → áp dụng → kết quả → demo), Khánh chọn sau.
+- [x] T9.2.2 Chuẩn bị câu trả lời cho câu hỏi dễ gặp: vì sao dùng mô phỏng, LSTM không hơn MA7 thì sao, quyền riêng tư (`LoiNoiVaHoiDap.docx`).
+- [x] T9.2.3 Giấy in nộp: bìa, phiếu phân công, phiếu nhận xét GVHD (`InNop/`, PDF + Word). Cột tự đánh giá để nhóm tự điền.
 
 ## T9.3 Demo
 
